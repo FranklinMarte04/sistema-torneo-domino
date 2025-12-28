@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resultados de Ronda - Torneo de Dominó</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.4.0/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --primary-color: #0056b3;
+      --primary-light: #007bff;
+      --primary-dark: #004085;
+      --secondary-color: #28a745;
+      --secondary-light: #e8f5e9;
+      --accent-color: #ffc107;
+      --danger-color: #dc3545;
+      --light-bg: #f8f9fa;
+      --dark-text: #343a40;
+      --light-text: #f8f9fa;
+      --border-radius: 8px;
+      --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: var(--light-bg);
+      color: var(--dark-text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    
+    header {
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+      color: var(--light-text);
+      padding: 15px 20px;
+      text-align: center;
+      font-size: 1.3rem;
+      box-shadow: var(--box-shadow);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    
+    .logo {
+      max-width: 120px;
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      margin: 0;
+    }
+    
+    .header-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    
+    .header-text h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      text-align: left;
+    }
+    
+    .header-text p {
+      margin: 5px 0 0;
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+    
+    .nav-menu {
+      background-color: var(--primary-dark);
+      padding: 10px 0;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      margin-bottom: 10px;
+    }
+    
+    .nav-menu ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    
+    .nav-menu li {
+      margin: 0 15px;
+    }
+    
+    .nav-menu a {
+      color: var(--light-text);
+      text-decoration: none;
+      font-size: 1.1rem;
+      padding: 8px 15px;
+      border-radius: var(--border-radius);
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+    
+    .nav-menu a:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+    }
+    
+    .nav-menu a.active {
+      background-color: rgba(255, 255, 255, 0.2);
+      font-weight: 600;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 25px;
+      background-color: white;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    h2 {
+      color: var(--primary-color);
+      margin-top: 25px;
+      font-size: 1.5rem;
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 8px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    
+    .controls {
+      display: flex;
+      justify-content: center;
+      margin: 30px 0;
+      gap: 20px;
+    }
+    
+    button {
+      padding: 15px 30px;
+      background-color: var(--primary-light);
+      color: white;
+      border: none;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      font-size: 1.2rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      min-width: 200px;
+    }
+    
+    button:hover {
+      background-color: var(--primary-color);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    button:disabled {
+      background-color: #6c757d;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+    
+    #roundSelector {
+      padding: 12px 20px;
+      font-size: 1.2rem;
+      border-radius: var(--border-radius);
+      border: 1px solid #ced4da;
+      min-width: 200px;
+      background-color: white;
+      cursor: pointer;
+    }
+    
+    #roundSelector:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+    
+    .table-container {
+      display: none;
+      margin: 20px auto;
+      padding: 15px;
+      background-color: #f8f9fa;
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      width: 80%;
+      min-height: 400px;
+      transition: transform 0.5s ease, opacity 0.5s ease;
+    }
+    
+    .table-container.animate__fadeIn {
+      display: block;
+      animation-duration: 1s;
+    }
+    
+    .table-container.animate__fadeOut {
+      animation-duration: 1s;
+    }
+    
+    .table-number {
+      background-color: var(--primary-color);
+      color: white;
+      padding: 15px;
+      text-align: center;
+      border-radius: var(--border-radius) var(--border-radius) 0 0;
+      font-size: 1.8rem;
+      font-weight: bold;
+    }
+    
+    .table-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      padding: 30px;
+      background-color: white;
+      border-radius: 0 0 var(--border-radius) var(--border-radius);
+      min-height: 300px;
+    }
+    
+    .team {
+      padding: 25px;
+      border-radius: var(--border-radius);
+      text-align: center;
+    }
+    
+    .team-name {
+      font-weight: bold;
+      margin-bottom: 10px;
+      font-size: 1.6rem;
+    }
+    
+    .team-players {
+      font-size: 1.3rem;
+      margin: 15px 0;
+    }
+    
+    .team-score {
+      font-size: 2.5rem;
+      margin-top: 20px;
+      font-weight: bold;
+    }
+    
+    .winner {
+      background-color: rgba(40, 167, 69, 0.15);
+      border: 3px solid var(--secondary-color);
+      transform: scale(1.05);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .loser {
+      background-color: rgba(220, 53, 69, 0.05);
+    }
+    
+    .fireworks-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1000;
+    }
+    
+    .fullscreen-mode .fireworks-canvas {
+      z-index: 10000; /* Asegurar que está por encima de todo en modo pantalla completa */
+    }
+    
+    .round-info {
+      text-align: center;
+      margin: 20px 0;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: var(--primary-dark);
+    }
+    
+    .hidden {
+      display: none;
+    }
+    
+    .cycle-info {
+      text-align: center;
+      margin: 15px 0;
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: var(--primary-dark);
+      padding: 12px;
+      background-color: rgba(0, 123, 255, 0.1);
+      border-radius: var(--border-radius);
+      display: inline-block;
+      position: relative;
+      left: 50%;
+      transform: translateX(-50%);
+      min-width: 80%;
+    }
+    
+    .suspense-timer {
+      width: 100%;
+      height: 10px;
+      background-color: #e9ecef;
+      border-radius: var(--border-radius);
+      margin: 20px auto;
+      overflow: hidden;
+      max-width: 80%;
+      display: none;
+    }
+    
+    .suspense-timer-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--primary-light);
+      transition: width 0.2s linear;
+    }
+    
+    .final-message {
+      text-align: center;
+      margin: 30px 0;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--primary-color);
+      display: none;
+    }
+    
+    .tournament-info {
+      background-color: var(--secondary-light);
+      border-radius: var(--border-radius);
+      padding: 15px;
+      margin: 20px 0;
+      text-align: center;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+    
+    .tournament-info p {
+      margin: 10px 20px;
+      font-size: 1.1rem;
+    }
+    
+    .tournament-info strong {
+      color: var(--primary-dark);
+    }
+    
+    .error-message {
+      color: #dc3545;
+      font-style: italic;
+    }
+    
+    .table-header {
+      width: 100%;
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        padding: 15px;
+        margin: 15px auto;
+      }
+      
+      .table-content {
+        grid-template-columns: 1fr;
+      }
+      
+      header {
+        padding: 12px;
+        gap: 15px;
+      }
+      
+      .logo {
+        max-width: 80px;
+      }
+      
+      .header-text h1 {
+        font-size: 1.5rem;
+      }
+      
+      .header-text p {
+        font-size: 0.8rem;
+      }
+      
+      .table-container {
+        width: 95%;
+      }
+      
+      .team-score {
+        font-size: 2rem;
+      }
+      
+      .team-name {
+        font-size: 1.4rem;
+      }
+      
+      .team-players {
+        font-size: 1.1rem;
+      }
+    }
+    
+    /* Estilos para el modo pantalla completa */
+    .fullscreen-mode {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: var(--light-bg);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+    
+    .fullscreen-mode .table-container {
+      width: 90%;
+      max-width: 1200px;
+      height: auto;
+      min-height: 70vh;
+      margin: 0 auto;
+      display: block;
+    }
+    
+    .fullscreen-mode .table-number {
+      font-size: 2.5rem;
+      padding: 20px;
+    }
+    
+    .fullscreen-mode .team-name {
+      font-size: 2rem;
+    }
+    
+    .fullscreen-mode .team-players {
+      font-size: 1.7rem;
+    }
+    
+    .fullscreen-mode .team-score {
+      font-size: 3.5rem;
+    }
+    
+    .fullscreen-mode .suspense-timer {
+      width: 90%;
+      max-width: 1200px;
+      height: 15px;
+    }
+    
+    .fullscreen-mode .cycle-info {
+      font-size: 1.8rem;
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: rgba(0, 123, 255, 0.2);
+      padding: 15px 30px;
+      border-radius: var(--border-radius);
+      width: auto;
+      min-width: 60%;
+    }
+    
+    .esc-hint {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background-color: rgba(0, 0, 0, 0.6);
+      color: white;
+      padding: 10px 15px;
+      border-radius: var(--border-radius);
+      font-size: 1rem;
+      z-index: 10000;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="logo.jpg" alt="Logo del Torneo" class="logo">
+    <div class="header-text">
+      <h1>Torneo de Dominó</h1>
+      <p>Resultados de Ronda</p>
+    </div>
+  </header>
+  
+  <div class="nav-menu">
+    <ul>
+      <li><a href="TorneoDominoSuizo5 (1).html">Gestión de Torneo</a></li>
+      <li><a href="resultados-ronda.html" class="active">Resultados de Ronda</a></li>
+      <li><a href="cronometro.html">Cronómetro</a></li>
+      <li><a href="resultados-finales.html">Resultados Finales</a></li>
+      <li><a href="multas.html">Multas</a></li>
+      <li><a href="editar-resultados.html">Editar Resultados</a></li>
+      <li><a href="editar-ronda-completa.html">Editar Ronda Completa</a></li>
+      <li><a href="diccionario.html">Diccionario</a></li>
+    </ul>
+  </div>
+  
+  <div class="container">
+    <h2 class="animate__animated animate__fadeIn">Resultados de la Ronda</h2>
+    
+    <div id="tournamentInfo" class="tournament-info animate__animated animate__fadeIn">
+      <!-- La información del torneo se cargará aquí dinámicamente -->
+    </div>
+    
+    <div class="round-info animate__animated animate__fadeIn">
+      <select id="roundSelector">
+        <option value="">Seleccionar Ronda</option>
+        <option value="1">Ronda 1</option>
+        <option value="2">Ronda 2</option>
+        <option value="3">Ronda 3</option>
+        <option value="4">Ronda 4</option>
+        <option value="5">Ronda 5</option>
+      </select>
+    </div>
+    
+    <div class="controls">
+      <button id="startBtn" disabled>Iniciar Presentación</button>
+      <button id="stopBtn" disabled>Detener</button>
+      <button id="resetBtn" disabled>Reiniciar</button>
+    </div>
+    
+    <div class="suspense-timer" id="suspenseTimer">
+      <div class="suspense-timer-fill"></div>
+    </div>
+    
+    <div id="tableDisplay" class="table-container animate__animated"></div>
+    
+    <div class="cycle-info">
+      <span id="currentTableInfo">Mesa - de -</span>
+    </div>
+    
+    <div class="final-message animate__animated" id="finalMessage">
+      ¡Ronda Completada! 
+    </div>
+  </div>
+  
+  <!-- Contenedor para el modo pantalla completa -->
+  <div id="fullscreenContainer" class="fullscreen-mode" style="display: none;">
+    <div class="esc-hint">Presiona ESC para salir</div>
+    
+    <div class="suspense-timer" id="fsTimer">
+      <div class="suspense-timer-fill"></div>
+    </div>
+    
+    <div id="fsTableDisplay" class="table-container animate__animated"></div>
+    
+    <div class="cycle-info">
+      <span id="fsCurrentTableInfo">Mesa - de -</span>
+    </div>
+    
+    <!-- Canvas para fuegos artificiales en modo pantalla completa -->
+    <canvas class="fireworks-canvas" id="fsFireworksCanvas"></canvas>
+  </div>
+  
+  <canvas class="fireworks-canvas" id="fireworksCanvas"></canvas>
+  
+  <script>
+    // Cargar datos reales desde localStorage
+    let tournamentData = {};
+    let roundsData = {};
+    let totalPlayers = 0;
+    let totalRounds = 0;
+    let totalTables = 0;
+    
+    // Función para cargar los datos desde localStorage
+    function loadTournamentData() {
+      const savedData = localStorage.getItem('dominoTournament');
+      if (savedData) {
+        tournamentData = JSON.parse(savedData);
+        
+        // Extraer información relevante
+        const { players, rounds, currentRound, tournamentConfig } = tournamentData;
+        
+        totalPlayers = players.length;
+        totalRounds = currentRound + 1;
+        
+        // Crear estructura de datos para las rondas
+        roundsData = {};
+        
+        // Actualizar selector de rondas
+        roundSelector.innerHTML = '<option value="">Seleccionar Ronda</option>';
+        
+        // Procesar cada ronda
+        for (let roundIndex = 0; roundIndex < rounds.length; roundIndex++) {
+          if (rounds[roundIndex] && rounds[roundIndex].length > 0) {
+            // Agregar opción al selector
+            const option = document.createElement('option');
+            option.value = roundIndex;
+            option.textContent = `Ronda ${roundIndex + 1}`;
+            roundSelector.appendChild(option);
+            
+            // Preparar datos de las mesas para esta ronda
+            const roundTables = [];
+            const matchesInRound = rounds[roundIndex];
+            
+            totalTables = Math.max(totalTables, matchesInRound.length);
+            
+            for (let tableIndex = 0; tableIndex < matchesInRound.length; tableIndex++) {
+              const match = matchesInRound[tableIndex];
+              
+              // Buscar resultado del partido en el historial de partidos si está disponible
+              const matchResult = tournamentData.matchHistory ? 
+                tournamentData.matchHistory.find(m => m.round === roundIndex + 1 && m.table === `${roundIndex + 1}-${tableIndex + 1}`) : null;
+              
+              // Solo incluir partidos con resultados
+              if (matchResult) {
+                const resultParts = matchResult.result.split(' - ');
+                const score1 = parseInt(resultParts[0]);
+                const score2 = parseInt(resultParts[1]);
+                
+                roundTables.push({
+                  tableNumber: tableIndex + 1,
+                  team1: { 
+                    name: `Pareja ${tableIndex * 2 + 1}`, 
+                    players: [match[0][0].name, match[0][1].name], 
+                    score: score1 
+                  },
+                  team2: { 
+                    name: `Pareja ${tableIndex * 2 + 2}`, 
+                    players: [match[1][0].name, match[1][1].name], 
+                    score: score2 
+                  }
+                });
+              }
+            }
+            
+            roundsData[roundIndex] = roundTables;
+          }
+        }
+        
+        // Actualizar título con info del torneo
+        const tournamentTitle = document.querySelector('.header-text h1');
+        if (tournamentTitle && tournamentConfig.name) {
+          tournamentTitle.textContent = tournamentConfig.name;
+        }
+        
+        // Mostrar información del torneo
+        document.getElementById('tournamentInfo').innerHTML = `
+          <p><strong>Jugadores:</strong> ${totalPlayers}</p>
+          <p><strong>Rondas jugadas:</strong> ${totalRounds}</p>
+          <p><strong>Mesas por ronda:</strong> ${totalTables}</p>
+          <p><strong>Fecha:</strong> ${tournamentConfig.date || 'No disponible'}</p>
+        `;
+        
+        return true;
+      } else {
+        console.log('No se encontraron datos del torneo en localStorage');
+        document.getElementById('tournamentInfo').innerHTML = `
+          <p class="error-message">No se encontraron datos del torneo. Por favor, inicie un torneo desde la página principal.</p>
+        `;
+        return false;
+      }
+    }
+    
+    // Elementos DOM
+    const roundSelector = document.getElementById('roundSelector');
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const tableDisplay = document.getElementById('tableDisplay');
+    const finalMessage = document.getElementById('finalMessage');
+    const currentTableInfo = document.getElementById('currentTableInfo');
+    const fireworksCanvas = document.getElementById('fireworksCanvas');
+    const suspenseTimer = document.getElementById('suspenseTimer');
+    const suspenseTimerFill = document.querySelector('.suspense-timer-fill');
+    
+    // Elementos para el modo pantalla completa
+    const fullscreenContainer = document.getElementById('fullscreenContainer');
+    const fsTableDisplay = document.getElementById('fsTableDisplay');
+    const fsCurrentTableInfo = document.getElementById('fsCurrentTableInfo');
+    const fsTimer = document.getElementById('fsTimer');
+    const fsTimerFill = fsTimer.querySelector('.suspense-timer-fill');
+    const fsFireworksCanvas = document.getElementById('fsFireworksCanvas'); // Referencia al nuevo canvas
+    
+    // Variables de control
+    let currentTableIndex = 0;
+    let currentRoundData = [];
+    let animationInterval = null;
+    let suspenseInterval = null;
+    let isPlaying = false;
+    let tablesShownInCycle = new Set(); // Conjunto para rastrear las mesas mostradas en un ciclo
+    let completedCycles = 0; // Contador de ciclos completos
+    let isFullscreenMode = false; // Indica si estamos en modo pantalla completa
+    
+    // Función para activar los fuegos artificiales
+    function triggerFireworks() {
+      const duration = 3 * 1000;
+      const animationEnd = Date.now() + duration;
+      const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 10000 }; // Aumentar el zIndex para que aparezca por encima de todo
+      
+      function randomInRange(min, max) {
+        return Math.random() * (max - min) + min;
+      }
+      
+      // Disparar más fuegos artificiales cuando estamos en pantalla completa
+      const particleMultiplier = isFullscreenMode ? 1.5 : 1;
+      
+      const interval = setInterval(function() {
+        const timeLeft = animationEnd - Date.now();
+        
+        if (timeLeft <= 0) {
+          return clearInterval(interval);
+        }
+        
+        const particleCount = 50 * (timeLeft / duration) * particleMultiplier;
+        
+        // Fuegos artificiales en ubicaciones aleatorias
+        confetti({
+          ...defaults,
+          particleCount,
+          origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 }
+        });
+        confetti({
+          ...defaults,
+          particleCount,
+          origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 }
+        });
+        
+        // Añadir más fuegos artificiales en el centro para pantalla completa
+        if (isFullscreenMode) {
+          confetti({
+            ...defaults,
+            particleCount: particleCount * 1.2,
+            origin: { x: randomInRange(0.4, 0.6), y: Math.random() - 0.2 }
+          });
+        }
+      }, 250);
+    }
+    
+    // Función para crear el elemento HTML de una mesa
+    function createTableElement(tableData) {
+      const team1Winner = tableData.team1.score > tableData.team2.score;
+      const team2Winner = tableData.team2.score > tableData.team1.score;
+      
+      // Obtener el texto de la ronda actual desde el selector
+      const roundText = roundSelector.options[roundSelector.selectedIndex].text;
+      
+      // Crear contenido HTML
+      const tableHTML = `
+        <div class="table-header">
+          <div class="table-number">${roundText} - Mesa ${tableData.tableNumber}</div>
+        </div>
+        <div class="table-content">
+          <div class="team ${team1Winner ? 'winner animate__animated animate__pulse' : 'loser'}">
+            <div class="team-name">${tableData.team1.name}</div>
+            <div class="team-players">${tableData.team1.players.join(" y ")}</div>
+            <div class="team-score">${tableData.team1.score} pts</div>
+          </div>
+          <div class="team ${team2Winner ? 'winner animate__animated animate__pulse' : 'loser'}">
+            <div class="team-name">${tableData.team2.name}</div>
+            <div class="team-players">${tableData.team2.players.join(" y ")}</div>
+            <div class="team-score">${tableData.team2.score} pts</div>
+          </div>
+        </div>
+      `;
+      
+      // Actualizar el contenido tanto en la vista normal como en pantalla completa
+      tableDisplay.innerHTML = tableHTML;
+      fsTableDisplay.innerHTML = tableHTML;
+      
+      // Animaciones
+      tableDisplay.classList.remove('animate__fadeOut');
+      tableDisplay.classList.add('animate__fadeIn');
+      fsTableDisplay.classList.remove('animate__fadeOut');
+      fsTableDisplay.classList.add('animate__fadeIn');
+      
+      // Actualizar el contador de mesas en ambas vistas
+      const infoText = `${roundText} - Mesa ${tableData.tableNumber} de ${currentRoundData.length}`;
+      currentTableInfo.textContent = infoText;
+      fsCurrentTableInfo.textContent = infoText;
+      
+      // Determinar si es un ganador para mostrar fuegos artificiales
+      if (team1Winner || team2Winner) {
+        // Dar tiempo para que se muestre la mesa antes de los fuegos artificiales
+        setTimeout(() => {
+          triggerFireworks();
+          
+          // Agregar animación extra para el equipo ganador en pantalla completa
+          if (isFullscreenMode) {
+            const winnerTeam = team1Winner ? 0 : 1;
+            const teams = fsTableDisplay.querySelectorAll('.team');
+            if (teams.length > winnerTeam) {
+              teams[winnerTeam].classList.add('animate__animated', 'animate__bounce');
+            }
+          }
+        }, 500);
+      }
+    }
+    
+    // Función para iniciar el temporizador visual de suspense
+    function startSuspenseTimer(duration) {
+      // Mostrar el temporizador en ambas vistas
+      suspenseTimer.style.display = 'block';
+      fsTimer.style.display = 'block';
+      suspenseTimerFill.style.width = '0%';
+      fsTimerFill.style.width = '0%';
+      
+      // Limpiar cualquier intervalo previo
+      if (suspenseInterval) {
+        clearInterval(suspenseInterval);
+      }
+      
+      // Calcular el incremento para cada intervalo (20ms)
+      const increment = 100 / (duration / 20);
+      
+      let currentWidth = 0;
+      suspenseInterval = setInterval(() => {
+        currentWidth += increment;
+        const widthValue = `${Math.min(currentWidth, 100)}%`;
+        suspenseTimerFill.style.width = widthValue;
+        fsTimerFill.style.width = widthValue;
+        
+        if (currentWidth >= 100) {
+          clearInterval(suspenseInterval);
+        }
+      }, 20);
+    }
+    
+    // Función para mostrar la siguiente mesa con animación cíclica
+    function cycleTables() {
+      if (!isPlaying || currentRoundData.length === 0) return;
+      
+      // Efecto de desvanecimiento
+      tableDisplay.classList.remove('animate__fadeIn');
+      tableDisplay.classList.add('animate__fadeOut');
+      
+      // Generar tiempo aleatorio para el próximo ciclo (entre 4 y 7 segundos)
+      const nextCycleTime = Math.floor(Math.random() * 3000) + 4000;
+      
+      // Iniciar temporizador de suspense
+      startSuspenseTimer(nextCycleTime);
+      
+      // Esperar a que se complete la animación de desvanecimiento
+      setTimeout(() => {
+        // Mostrar la mesa actual
+        createTableElement(currentRoundData[currentTableIndex]);
+        
+        // Agregar esta mesa al conjunto de mesas mostradas
+        tablesShownInCycle.add(currentTableIndex);
+        
+        // Avanzar al siguiente índice
+        currentTableIndex = (currentTableIndex + 1) % currentRoundData.length;
+        
+        // Si hemos mostrado todas las mesas, reiniciar el conjunto
+        if (tablesShownInCycle.size === currentRoundData.length) {
+          tablesShownInCycle.clear();
+          completedCycles++;
+          console.log(`Ciclo ${completedCycles} completado`);
+        }
+        
+      }, 800); // Tiempo para la animación de desvanecimiento
+      
+      // Programar el próximo ciclo
+      animationInterval = setTimeout(() => {
+        if (isPlaying) {
+          cycleTables();
+        }
+      }, nextCycleTime);
+    }
+    
+    // Función para iniciar la presentación cíclica
+    function startCyclicPresentation() {
+      if (currentRoundData.length === 0) {
+        alert('No hay datos disponibles para esta ronda. Por favor, seleccione otra ronda.');
+        return;
+      }
+      
+      // Reiniciar las variables de control de ciclo
+      tablesShownInCycle = new Set();
+      completedCycles = 0;
+      currentTableIndex = 0;
+      
+      // Activar modo pantalla completa
+      isFullscreenMode = true;
+      fullscreenContainer.style.display = 'flex';
+      document.body.style.overflow = 'hidden'; // Evitar scroll
+      
+      // Configurar el estado
+      isPlaying = true;
+      startBtn.disabled = true;
+      stopBtn.disabled = false;
+      resetBtn.disabled = false;
+      fsTableDisplay.style.display = 'block';
+      fsTimer.style.display = 'block';
+      
+      // Mostrar la primera mesa inmediatamente
+      createTableElement(currentRoundData[currentTableIndex]);
+      
+      // Registrar la primera mesa
+      tablesShownInCycle.add(currentTableIndex);
+      
+      // Avanzar al siguiente índice para el próximo ciclo
+      currentTableIndex = (currentTableIndex + 1) % currentRoundData.length;
+      
+      // Iniciar el ciclo con un tiempo aleatorio inicial (entre 4 y 7 segundos)
+      const initialDelay = Math.floor(Math.random() * 3000) + 4000;
+      startSuspenseTimer(initialDelay);
+      
+      animationInterval = setTimeout(() => {
+        cycleTables();
+      }, initialDelay);
+    }
+    
+    // Función para detener la presentación
+    function stopPresentation() {
+      isPlaying = false;
+      clearTimeout(animationInterval);
+      clearInterval(suspenseInterval);
+      animationInterval = null;
+      suspenseInterval = null;
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+      suspenseTimer.style.display = 'none';
+      
+      // Desactivar modo pantalla completa
+      if (isFullscreenMode) {
+        isFullscreenMode = false;
+        fullscreenContainer.style.display = 'none';
+        document.body.style.overflow = 'auto'; // Restaurar scroll
+      }
+    }
+    
+    // Función para reiniciar la presentación
+    function resetPresentation() {
+      // Detener presentación actual
+      stopPresentation();
+      
+      // Reiniciar variables
+      currentTableIndex = 0;
+      tablesShownInCycle.clear();
+      completedCycles = 0;
+      tableDisplay.innerHTML = '';
+      tableDisplay.style.display = 'none';
+      finalMessage.style.display = 'none';
+      finalMessage.classList.remove('animate__bounceIn');
+      currentTableInfo.textContent = 'Mesa - de -';
+      suspenseTimer.style.display = 'none';
+      
+      // Habilitar botón de inicio
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+      resetBtn.disabled = true;
+    }
+    
+    // Función para cargar los datos de una ronda
+    function loadRoundData() {
+      const selectedRound = roundSelector.value;
+      currentRoundData = roundsData[selectedRound] || [];
+      currentTableIndex = 0;
+      
+      if (currentRoundData.length > 0) {
+        startBtn.disabled = false;
+      } else {
+        startBtn.disabled = true;
+        alert('No hay resultados disponibles para esta ronda.');
+      }
+      
+      // Reiniciar la presentación
+      resetPresentation();
+    }
+    
+    // Función para manejar la tecla ESC
+    function handleKeyDown(event) {
+      if (event.key === 'Escape' && isFullscreenMode) {
+        stopPresentation();
+      }
+    }
+    
+    // Event listeners
+    roundSelector.addEventListener('change', loadRoundData);
+    startBtn.addEventListener('click', startCyclicPresentation);
+    stopBtn.addEventListener('click', stopPresentation);
+    resetBtn.addEventListener('click', resetPresentation);
+    document.addEventListener('keydown', handleKeyDown);
+    
+    // Inicializar datos al cargar la página
+    document.addEventListener('DOMContentLoaded', function() {
+      loadTournamentData();
+    });
+  </script>
+</body>
+</html> 

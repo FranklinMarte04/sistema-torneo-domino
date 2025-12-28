@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Ronda Completa - Torneo de Dominó</title>
+    <style>
+        :root {
+            --primary-color: #0056b3;
+            --primary-light: #007bff;
+            --primary-dark: #004494;
+            --secondary-color: #28a745;
+            --accent-color: #ffc107;
+            --danger-color: #dc3545;
+            --light-bg: #f8f9fa;
+            --dark-text: #343a40;
+            --light-text: #f8f9fa;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: var(--light-text);
+            padding: 15px 20px;
+            text-align: center;
+            font-size: 1.3rem;
+            box-shadow: var(--box-shadow);
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo {
+            max-width: 120px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            margin: 0;
+        }
+
+        .header-text {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .header-text h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            text-align: left;
+        }
+
+        .header-text p {
+            margin: 5px 0 0;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .nav-menu {
+            background-color: var(--primary-dark);
+            padding: 10px 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            margin-bottom: 10px;
+        }
+
+        .nav-menu ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav-menu li {
+            margin: 0 15px;
+        }
+
+        .nav-menu a {
+            color: var(--light-text);
+            text-decoration: none;
+            font-size: 1.1rem;
+            padding: 8px 15px;
+            border-radius: var(--border-radius);
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-menu a:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .nav-menu a.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            font-weight: 600;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 25px;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            transition: all 0.3s ease;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin-top: 25px;
+            font-size: 1.3rem;
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+        }
+
+        .filter-section {
+            background-color: var(--light-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        label {
+            font-weight: 600;
+            color: var(--dark-text);
+            margin-right: 5px;
+        }
+
+        select, input[type="number"] {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            background-color: white;
+            min-width: 120px;
+        }
+
+        select:focus, input[type="number"]:focus {
+            border-color: var(--primary-light);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background-color: var(--primary-light);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-success {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-success:hover {
+            background-color: #218838;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+        }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+
+        .btn-warning {
+            background-color: var(--accent-color);
+            color: var(--dark-text);
+        }
+
+        .btn-warning:hover {
+            background-color: #e0a800;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+
+        th, td {
+            border: 1px solid #eee;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background-color: var(--primary-light);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        tr:hover {
+            background-color: #f1f4f9;
+        }
+
+        .score-input {
+            width: 80px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .score-input:focus {
+            border-color: var(--primary-light);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.2);
+        }
+
+        .player-select {
+            width: 100%;
+            padding: 6px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            background-color: white;
+            cursor: pointer;
+        }
+
+        .player-select:focus {
+            border-color: var(--primary-light);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.2);
+        }
+
+        .team-cell {
+            text-align: left;
+            min-width: 150px;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .alert {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+        }
+
+        .alert-info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .round-info {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .round-info h3 {
+            margin: 0 0 10px 0;
+            font-size: 1.5rem;
+        }
+
+        .round-info p {
+            margin: 0;
+            opacity: 0.9;
+        }
+
+        .actions-section {
+            background-color: var(--light-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .match-row.changed {
+            background-color: #fff3cd !important;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .original-score {
+            font-size: 0.8rem;
+            color: #666;
+            font-style: italic;
+            margin-top: 2px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+                margin: 15px auto;
+            }
+
+            .filter-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-controls > div {
+                margin-bottom: 10px;
+            }
+
+            table {
+                font-size: 0.8rem;
+                overflow-x: auto;
+                display: block;
+                white-space: nowrap;
+            }
+
+            table thead,
+            table tbody,
+            table th,
+            table td,
+            table tr {
+                display: table-cell;
+            }
+
+            th, td {
+                padding: 6px 4px;
+                min-width: 80px;
+            }
+
+            .score-input {
+                width: 50px;
+                padding: 4px;
+                font-size: 0.85rem;
+            }
+
+            .player-select {
+                font-size: 0.75rem;
+                padding: 3px;
+                min-width: 100px;
+            }
+
+            .original-score {
+                font-size: 0.65rem;
+            }
+
+            .btn {
+                width: 100%;
+                margin: 5px 0;
+            }
+        }
+
+        /* Estilos adicionales para la tabla expandida */
+        #matchesTable {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        #matchesTable table {
+            min-width: 1200px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            background-color: white;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <img src="logo.jpg" alt="Logo del Torneo" class="logo">
+        <div class="header-text">
+            <h1>Editar Ronda Completa</h1>
+            <p>Modifica todos los resultados de una ronda de una vez</p>
+        </div>
+    </header>
+
+    <div class="nav-menu">
+        <ul>
+            <li><a href="TorneoDominoSuizo5 (1).html">Gestión de Torneo</a></li>
+            <li><a href="resultados-ronda.html">Resultados de Ronda</a></li>
+            <li><a href="cronometro.html">Cronómetro</a></li>
+            <li><a href="resultados-finales.html">Resultados Finales</a></li>
+            <li><a href="multas.html">Multas</a></li>
+            <li><a href="editar-resultados.html">Editar Resultados</a></li>
+            <li><a href="editar-ronda-completa.html" class="active">Editar Ronda Completa</a></li>
+            <li><a href="diccionario.html">Diccionario</a></li>
+        </ul>
+    </div>
+
+    <div class="container">
+        <div id="noDataMessage" class="no-data" style="display: none;">
+            <h3>📋 No hay datos del torneo</h3>
+            <p>No se encontraron datos guardados del torneo.</p>
+            <p><a href="TorneoDominoSuizo5 (1).html">Ir a la gestión del torneo</a> para comenzar o cargar un torneo.</p>
+        </div>
+
+        <div id="mainContent" style="display: none;">
+            <div class="filter-section">
+                <h3 style="margin-top: 0; color: var(--primary-color);">Seleccionar Ronda para Editar</h3>
+                <div class="filter-controls">
+                    <div>
+                        <label for="roundSelector">Ronda:</label>
+                        <select id="roundSelector" onchange="loadRoundData()">
+                            <option value="">Seleccionar ronda...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button class="btn btn-warning" onclick="loadRoundData()">🔄 Cargar Ronda</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="roundDataSection" style="display: none;">
+                <div class="round-info" id="roundInfo">
+                    <h3 id="roundTitle">Ronda X</h3>
+                    <p id="roundDetails">Información de la ronda</p>
+                </div>
+
+                <div class="alert alert-info">
+                    <strong>ℹ️ Instrucciones:</strong>
+                    <ul style="margin: 10px 0 0 20px; text-align: left;">
+                        <li><strong>Cambiar jugadores:</strong> Usa los selectores desplegables para cambiar qué jugadores participaron en cada equipo</li>
+                        <li><strong>Cambiar puntuaciones:</strong> Modifica las puntuaciones directamente en los campos numéricos</li>
+                        <li>Los partidos modificados se resaltarán automáticamente en amarillo</li>
+                        <li>Se valida que no haya jugadores duplicados en la misma mesa</li>
+                        <li>Haz clic en "Guardar Cambios" para aplicar todas las modificaciones</li>
+                        <li>Las estadísticas de todos los jugadores y el historial se recalcularán automáticamente</li>
+                    </ul>
+                </div>
+
+                <h2>Partidos de la Ronda</h2>
+                <div class="table-wrapper">
+                    <div id="matchesTable"></div>
+                </div>
+
+                <div class="actions-section">
+                    <button class="btn btn-success" onclick="saveAllChanges()" id="saveButton" disabled>
+                        💾 Guardar Cambios
+                    </button>
+                    <button class="btn btn-danger" onclick="resetChanges()">
+                        🔄 Descartar Cambios
+                    </button>
+                    <button class="btn" onclick="goBack()">
+                        ← Volver
+                    </button>
+                </div>
+
+                <div id="changesPreview" style="display: none;" class="alert alert-warning">
+                    <h4>🔍 Vista Previa de Cambios</h4>
+                    <div id="changesList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tournamentData = null;
+        let currentRoundData = null;
+        let originalResults = {};
+        let modifiedResults = {};
+
+        // Cargar datos del torneo
+        function loadTournamentData() {
+            const data = localStorage.getItem('dominoTournament');
+            if (data) {
+                try {
+                    tournamentData = JSON.parse(data);
+                    return true;
+                } catch (e) {
+                    console.error('Error parsing tournament data:', e);
+                    return false;
+                }
+            }
+            return false;
+        }
+
+        // Inicializar la página
+        function initializePage() {
+            if (!loadTournamentData()) {
+                document.getElementById('noDataMessage').style.display = 'block';
+                return;
+            }
+
+            if (!tournamentData.matchHistory || tournamentData.matchHistory.length === 0) {
+                document.getElementById('noDataMessage').innerHTML = `
+                    <h3>📋 No hay partidos jugados</h3>
+                    <p>No se encontraron partidos completados para editar.</p>
+                    <p><a href="TorneoDominoSuizo5 (1).html">Ir a la gestión del torneo</a> para jugar rondas.</p>
+                `;
+                document.getElementById('noDataMessage').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('mainContent').style.display = 'block';
+            populateRoundSelector();
+        }
+
+        // Llenar el selector de rondas
+        function populateRoundSelector() {
+            const roundSelector = document.getElementById('roundSelector');
+            roundSelector.innerHTML = '<option value="">Seleccionar ronda...</option>';
+
+            // Obtener rondas únicas del historial de partidos
+            const rounds = [...new Set(tournamentData.matchHistory.map(match => match.round))].sort((a, b) => a - b);
+
+            rounds.forEach(round => {
+                const option = document.createElement('option');
+                option.value = round;
+                option.textContent = `Ronda ${round}`;
+                roundSelector.appendChild(option);
+            });
+        }
+
+        // Cargar datos de la ronda seleccionada
+        function loadRoundData() {
+            const selectedRound = parseInt(document.getElementById('roundSelector').value);
+            
+            if (!selectedRound) {
+                document.getElementById('roundDataSection').style.display = 'none';
+                return;
+            }
+
+            // Filtrar partidos de la ronda seleccionada
+            const roundMatches = tournamentData.matchHistory.filter(match => match.round === selectedRound);
+            
+            if (roundMatches.length === 0) {
+                alert('No se encontraron partidos para la ronda seleccionada.');
+                return;
+            }
+
+            currentRoundData = {
+                round: selectedRound,
+                matches: roundMatches
+            };
+
+            // Guardar resultados originales
+            originalResults = {};
+            modifiedResults = {};
+            
+            roundMatches.forEach(match => {
+                const [score1, score2] = match.result.split(' - ').map(s => parseInt(s));
+                originalResults[match.table] = { score1, score2 };
+                modifiedResults[match.table] = { score1, score2 };
+            });
+
+            displayRoundData();
+            document.getElementById('roundDataSection').style.display = 'block';
+        }
+
+        // Mostrar datos de la ronda
+        function displayRoundData() {
+            const { round, matches } = currentRoundData;
+            
+            // Actualizar información de la ronda
+            document.getElementById('roundTitle').textContent = `Ronda ${round}`;
+            document.getElementById('roundDetails').textContent = `${matches.length} partidos - ${tournamentData.tournamentConfig?.name || 'Torneo de Dominó'}`;
+
+            // Crear tabla de partidos
+            let tableHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mesa</th>
+                            <th>Jugador 1 - Pareja 1</th>
+                            <th>Jugador 2 - Pareja 1</th>
+                            <th>Puntos P1</th>
+                            <th>Jugador 1 - Pareja 2</th>
+                            <th>Jugador 2 - Pareja 2</th>
+                            <th>Puntos P2</th>
+                            <th>Resultado Original</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            matches.forEach(match => {
+                const [originalScore1, originalScore2] = match.result.split(' - ').map(s => parseInt(s));
+                
+                // Extraer jugadores actuales
+                const team1Players = extractPlayersFromTeamString(match.team1);
+                const team2Players = extractPlayersFromTeamString(match.team2);
+                
+                tableHTML += `
+                    <tr class="match-row" id="row-${match.table}">
+                        <td><strong>${match.table}</strong></td>
+                        <td>
+                            <select class="player-select" id="team1-player1-${match.table}" onchange="updatePlayers('${match.table}')">
+                                ${generatePlayerOptions(team1Players[0]?.id)}
+                            </select>
+                        </td>
+                        <td>
+                            <select class="player-select" id="team1-player2-${match.table}" onchange="updatePlayers('${match.table}')">
+                                ${generatePlayerOptions(team1Players[1]?.id)}
+                            </select>
+                        </td>
+                        <td>
+                            <input type="number" 
+                                   class="score-input" 
+                                   id="score1-${match.table}" 
+                                   value="${originalScore1}" 
+                                   min="0" 
+                                   max="999"
+                                   onchange="updateScore('${match.table}', 1, this.value)"
+                                   onkeyup="updateScore('${match.table}', 1, this.value)">
+                            <div class="original-score">Original: ${originalScore1}</div>
+                        </td>
+                        <td>
+                            <select class="player-select" id="team2-player1-${match.table}" onchange="updatePlayers('${match.table}')">
+                                ${generatePlayerOptions(team2Players[0]?.id)}
+                            </select>
+                        </td>
+                        <td>
+                            <select class="player-select" id="team2-player2-${match.table}" onchange="updatePlayers('${match.table}')">
+                                ${generatePlayerOptions(team2Players[1]?.id)}
+                            </select>
+                        </td>
+                        <td>
+                            <input type="number" 
+                                   class="score-input" 
+                                   id="score2-${match.table}" 
+                                   value="${originalScore2}" 
+                                   min="0" 
+                                   max="999"
+                                   onchange="updateScore('${match.table}', 2, this.value)"
+                                   onkeyup="updateScore('${match.table}', 2, this.value)">
+                            <div class="original-score">Original: ${originalScore2}</div>
+                        </td>
+                        <td>
+                            <div><strong>Equipos:</strong></div>
+                            <div style="font-size: 0.8rem; margin: 5px 0;">${match.team1}</div>
+                            <div style="font-size: 0.8rem; margin: 5px 0;">vs</div>
+                            <div style="font-size: 0.8rem; margin: 5px 0;">${match.team2}</div>
+                            <div style="margin-top: 10px;"><strong>Resultado:</strong> ${match.result}</div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tableHTML += '</tbody></table>';
+            document.getElementById('matchesTable').innerHTML = tableHTML;
+
+            // Resetear estado de cambios
+            document.getElementById('saveButton').disabled = true;
+            document.getElementById('changesPreview').style.display = 'none';
+
+            // Inicializar datos de jugadores modificados
+            currentRoundData.matches.forEach(match => {
+                const team1Players = extractPlayersFromTeamString(match.team1);
+                const team2Players = extractPlayersFromTeamString(match.team2);
+                
+                if (!modifiedResults[match.table]) {
+                    modifiedResults[match.table] = {};
+                }
+                
+                modifiedResults[match.table].players = {
+                    team1: [team1Players[0]?.id || null, team1Players[1]?.id || null],
+                    team2: [team2Players[0]?.id || null, team2Players[1]?.id || null]
+                };
+                
+                // También guardar los datos originales
+                if (!originalResults[match.table]) {
+                    originalResults[match.table] = {};
+                }
+                
+                originalResults[match.table].players = {
+                    team1: [team1Players[0]?.id || null, team1Players[1]?.id || null],
+                    team2: [team2Players[0]?.id || null, team2Players[1]?.id || null]
+                };
+            });
+        }
+
+        // Extraer jugadores de un string de equipo
+        function extractPlayersFromTeamString(teamString) {
+            const regex = /\[(\d+)\]\s([^&]+)/g;
+            const players = [];
+            let match;
+            
+            while ((match = regex.exec(teamString)) !== null) {
+                players.push({
+                    id: parseInt(match[1]),
+                    name: match[2].trim()
+                });
+            }
+            
+            return players;
+        }
+
+        // Generar opciones para el selector de jugadores
+        function generatePlayerOptions(selectedPlayerId = null) {
+            let options = '<option value="">Seleccionar jugador...</option>';
+            
+            if (tournamentData.players) {
+                tournamentData.players.forEach(player => {
+                    const selected = player.id === selectedPlayerId ? 'selected' : '';
+                    options += `<option value="${player.id}" ${selected}>[${player.id}] ${player.name}</option>`;
+                });
+            }
+            
+            return options;
+        }
+
+        // Actualizar jugadores
+        function updatePlayers(table) {
+            const team1Player1 = parseInt(document.getElementById(`team1-player1-${table}`).value) || null;
+            const team1Player2 = parseInt(document.getElementById(`team1-player2-${table}`).value) || null;
+            const team2Player1 = parseInt(document.getElementById(`team2-player1-${table}`).value) || null;
+            const team2Player2 = parseInt(document.getElementById(`team2-player2-${table}`).value) || null;
+
+            // Validar que no haya jugadores duplicados en la misma mesa
+            const allPlayers = [team1Player1, team1Player2, team2Player1, team2Player2].filter(id => id !== null);
+            const uniquePlayers = new Set(allPlayers);
+            
+            if (allPlayers.length !== uniquePlayers.size) {
+                alert('Error: No puede haber jugadores duplicados en la misma mesa.');
+                // Restaurar valores anteriores
+                const original = originalResults[table];
+                if (original && original.players) {
+                    document.getElementById(`team1-player1-${table}`).value = original.players.team1[0] || '';
+                    document.getElementById(`team1-player2-${table}`).value = original.players.team1[1] || '';
+                    document.getElementById(`team2-player1-${table}`).value = original.players.team2[0] || '';
+                    document.getElementById(`team2-player2-${table}`).value = original.players.team2[1] || '';
+                }
+                return;
+            }
+
+            // Actualizar datos modificados
+            if (!modifiedResults[table]) {
+                modifiedResults[table] = {};
+            }
+            
+            modifiedResults[table].players = {
+                team1: [team1Player1, team1Player2],
+                team2: [team2Player1, team2Player2]
+            };
+
+            checkForChanges();
+            updateRowHighlight(table);
+            updateChangesPreview();
+        }
+
+        // Actualizar puntuación
+        function updateScore(table, scoreIndex, value) {
+            const numValue = parseInt(value) || 0;
+            
+            if (scoreIndex === 1) {
+                modifiedResults[table].score1 = numValue;
+            } else {
+                modifiedResults[table].score2 = numValue;
+            }
+
+            checkForChanges();
+            updateRowHighlight(table);
+            updateChangesPreview();
+        }
+
+        // Actualizar resaltado de fila
+        function updateRowHighlight(table) {
+            const original = originalResults[table];
+            const modified = modifiedResults[table];
+            const row = document.getElementById(`row-${table}`);
+            
+            let hasChanges = false;
+            
+            // Verificar cambios en puntuaciones
+            if (original.score1 !== modified.score1 || original.score2 !== modified.score2) {
+                hasChanges = true;
+            }
+            
+            // Verificar cambios en jugadores
+            if (original.players && modified.players) {
+                const originalTeam1 = original.players.team1;
+                const originalTeam2 = original.players.team2;
+                const modifiedTeam1 = modified.players.team1;
+                const modifiedTeam2 = modified.players.team2;
+                
+                if (originalTeam1[0] !== modifiedTeam1[0] || originalTeam1[1] !== modifiedTeam1[1] ||
+                    originalTeam2[0] !== modifiedTeam2[0] || originalTeam2[1] !== modifiedTeam2[1]) {
+                    hasChanges = true;
+                }
+            }
+            
+            if (hasChanges) {
+                row.classList.add('changed');
+            } else {
+                row.classList.remove('changed');
+            }
+        }
+
+        // Verificar si hay cambios (actualizada para incluir jugadores)
+        function checkForChanges() {
+            let hasChanges = false;
+            
+            for (const table in modifiedResults) {
+                const original = originalResults[table];
+                const modified = modifiedResults[table];
+                
+                // Verificar cambios en puntuaciones
+                if (original.score1 !== modified.score1 || original.score2 !== modified.score2) {
+                    hasChanges = true;
+                    break;
+                }
+                
+                // Verificar cambios en jugadores
+                if (original.players && modified.players) {
+                    const originalTeam1 = original.players.team1;
+                    const originalTeam2 = original.players.team2;
+                    const modifiedTeam1 = modified.players.team1;
+                    const modifiedTeam2 = modified.players.team2;
+                    
+                    if (originalTeam1[0] !== modifiedTeam1[0] || originalTeam1[1] !== modifiedTeam1[1] ||
+                        originalTeam2[0] !== modifiedTeam2[0] || originalTeam2[1] !== modifiedTeam2[1]) {
+                        hasChanges = true;
+                        break;
+                    }
+                }
+            }
+
+            document.getElementById('saveButton').disabled = !hasChanges;
+            
+            if (hasChanges) {
+                document.getElementById('changesPreview').style.display = 'block';
+            } else {
+                document.getElementById('changesPreview').style.display = 'none';
+            }
+        }
+
+        // Actualizar vista previa de cambios (mejorada)
+        function updateChangesPreview() {
+            const changes = [];
+            
+            for (const table in modifiedResults) {
+                const original = originalResults[table];
+                const modified = modifiedResults[table];
+                const match = currentRoundData.matches.find(m => m.table === table);
+                
+                let hasScoreChange = false;
+                let hasPlayerChange = false;
+                
+                // Verificar cambios en puntuaciones
+                if (original.score1 !== modified.score1 || original.score2 !== modified.score2) {
+                    hasScoreChange = true;
+                }
+                
+                // Verificar cambios en jugadores
+                if (original.players && modified.players) {
+                    const originalTeam1 = original.players.team1;
+                    const originalTeam2 = original.players.team2;
+                    const modifiedTeam1 = modified.players.team1;
+                    const modifiedTeam2 = modified.players.team2;
+                    
+                    if (originalTeam1[0] !== modifiedTeam1[0] || originalTeam1[1] !== modifiedTeam1[1] ||
+                        originalTeam2[0] !== modifiedTeam2[0] || originalTeam2[1] !== modifiedTeam2[1]) {
+                        hasPlayerChange = true;
+                    }
+                }
+                
+                if (hasScoreChange || hasPlayerChange) {
+                    let changeDescription = `<strong>Mesa ${table}:</strong><br>`;
+                    
+                    if (hasPlayerChange) {
+                        const getPlayerName = (id) => {
+                            const player = tournamentData.players.find(p => p.id === id);
+                            return player ? `[${player.id}] ${player.name}` : 'No seleccionado';
+                        };
+                        
+                        changeDescription += `<small>Jugadores cambiados:</small><br>`;
+                        changeDescription += `P1: ${getPlayerName(modified.players.team1[0])} & ${getPlayerName(modified.players.team1[1])}<br>`;
+                        changeDescription += `P2: ${getPlayerName(modified.players.team2[0])} & ${getPlayerName(modified.players.team2[1])}<br>`;
+                    }
+                    
+                    if (hasScoreChange) {
+                        changeDescription += `<small>Resultado:</small> ${original.score1} - ${original.score2} → <strong>${modified.score1} - ${modified.score2}</strong>`;
+                    }
+                    
+                    changes.push(changeDescription);
+                }
+            }
+
+            if (changes.length > 0) {
+                let changesHTML = '<ul>';
+                changes.forEach(change => {
+                    changesHTML += `<li>${change}</li>`;
+                });
+                changesHTML += '</ul>';
+                
+                document.getElementById('changesList').innerHTML = changesHTML;
+            }
+        }
+
+        // Guardar todos los cambios (actualizada)
+        function saveAllChanges() {
+            const changes = [];
+            
+            // Identificar todos los cambios
+            for (const table in modifiedResults) {
+                const original = originalResults[table];
+                const modified = modifiedResults[table];
+                
+                let hasChanges = false;
+                
+                // Verificar cambios en puntuaciones
+                if (original.score1 !== modified.score1 || original.score2 !== modified.score2) {
+                    hasChanges = true;
+                }
+                
+                // Verificar cambios en jugadores
+                if (original.players && modified.players) {
+                    const originalTeam1 = original.players.team1;
+                    const originalTeam2 = original.players.team2;
+                    const modifiedTeam1 = modified.players.team1;
+                    const modifiedTeam2 = modified.players.team2;
+                    
+                    if (originalTeam1[0] !== modifiedTeam1[0] || originalTeam1[1] !== modifiedTeam1[1] ||
+                        originalTeam2[0] !== modifiedTeam2[0] || originalTeam2[1] !== modifiedTeam2[1]) {
+                        hasChanges = true;
+                    }
+                }
+                
+                if (hasChanges) {
+                    changes.push({
+                        table,
+                        original,
+                        modified
+                    });
+                }
+            }
+
+            if (changes.length === 0) {
+                alert('No hay cambios para guardar.');
+                return;
+            }
+
+            // Confirmar cambios
+            const confirmMessage = `¿Estás seguro de que quieres guardar ${changes.length} cambio(s)?\n\nEsto incluye cambios en jugadores y/o puntuaciones.\nTodas las estadísticas se recalcularán automáticamente.`;
+            
+            if (!confirm(confirmMessage)) {
+                return;
+            }
+
+            try {
+                // Actualizar historial de partidos
+                changes.forEach(change => {
+                    const matchIndex = tournamentData.matchHistory.findIndex(m => m.table === change.table);
+                    if (matchIndex !== -1) {
+                        const oldResult = tournamentData.matchHistory[matchIndex].result;
+                        const newResult = `${change.modified.score1} - ${change.modified.score2}`;
+                        
+                        // Actualizar resultado
+                        tournamentData.matchHistory[matchIndex].result = newResult;
+                        
+                        // Actualizar jugadores si han cambiado
+                        if (change.modified.players) {
+                            const getPlayerName = (id) => {
+                                const player = tournamentData.players.find(p => p.id === id);
+                                return player ? player.name : 'Desconocido';
+                            };
+                            
+                            const team1Player1 = getPlayerName(change.modified.players.team1[0]);
+                            const team1Player2 = getPlayerName(change.modified.players.team1[1]);
+                            const team2Player1 = getPlayerName(change.modified.players.team2[0]);
+                            const team2Player2 = getPlayerName(change.modified.players.team2[1]);
+                            
+                            tournamentData.matchHistory[matchIndex].team1 = `[${change.modified.players.team1[0]}] ${team1Player1} & [${change.modified.players.team1[1]}] ${team1Player2}`;
+                            tournamentData.matchHistory[matchIndex].team2 = `[${change.modified.players.team2[0]}] ${team2Player1} & [${change.modified.players.team2[1]}] ${team2Player2}`;
+                        }
+                        
+                        console.log(`Mesa ${change.table}: ${oldResult} → ${newResult}`);
+                    }
+                });
+
+                // También actualizar el array de rounds si es necesario
+                updateRoundsArray(changes);
+
+                // Recalcular todas las estadísticas de los jugadores
+                recalculateAllPlayerStats();
+
+                // Guardar en localStorage
+                localStorage.setItem('dominoTournament', JSON.stringify(tournamentData));
+
+                // Actualizar resultados originales
+                for (const table in modifiedResults) {
+                    originalResults[table] = { 
+                        score1: modifiedResults[table].score1,
+                        score2: modifiedResults[table].score2,
+                        players: JSON.parse(JSON.stringify(modifiedResults[table].players))
+                    };
+                }
+
+                // Recargar datos de la ronda para mostrar los cambios
+                loadRoundData();
+                
+                // Mostrar confirmación
+                showSuccessMessage(`✅ Se guardaron ${changes.length} cambio(s) exitosamente. Las estadísticas y emparejamientos se han actualizado automáticamente.`);
+
+            } catch (error) {
+                console.error('Error saving changes:', error);
+                alert('Error al guardar los cambios. Inténtalo de nuevo.');
+            }
+        }
+
+        // Actualizar el array de rounds con los nuevos jugadores
+        function updateRoundsArray(changes) {
+            changes.forEach(change => {
+                if (change.modified.players) {
+                    // Encontrar la ronda y mesa en el array de rounds
+                    const roundIndex = currentRoundData.round - 1; // rounds array es 0-indexed
+                    const tableIndex = parseInt(change.table.split('-')[1]) - 1; // extraer número de mesa
+                    
+                    if (tournamentData.rounds[roundIndex] && tournamentData.rounds[roundIndex][tableIndex]) {
+                        const getPlayer = (id) => tournamentData.players.find(p => p.id === id);
+                        
+                        const team1Player1 = getPlayer(change.modified.players.team1[0]);
+                        const team1Player2 = getPlayer(change.modified.players.team1[1]);
+                        const team2Player1 = getPlayer(change.modified.players.team2[0]);
+                        const team2Player2 = getPlayer(change.modified.players.team2[1]);
+                        
+                        if (team1Player1 && team1Player2 && team2Player1 && team2Player2) {
+                            tournamentData.rounds[roundIndex][tableIndex] = [
+                                [team1Player1, team1Player2],
+                                [team2Player1, team2Player2]
+                            ];
+                        }
+                    }
+                }
+            });
+        }
+
+        // Descartar cambios (actualizada)
+        function resetChanges() {
+            if (confirm('¿Estás seguro de que quieres descartar todos los cambios?')) {
+                // Restaurar valores originales en puntuaciones
+                for (const table in originalResults) {
+                    modifiedResults[table] = { 
+                        score1: originalResults[table].score1,
+                        score2: originalResults[table].score2,
+                        players: JSON.parse(JSON.stringify(originalResults[table].players))
+                    };
+                    
+                    document.getElementById(`score1-${table}`).value = originalResults[table].score1;
+                    document.getElementById(`score2-${table}`).value = originalResults[table].score2;
+                    
+                    // Restaurar selecciones de jugadores
+                    if (originalResults[table].players) {
+                        document.getElementById(`team1-player1-${table}`).value = originalResults[table].players.team1[0] || '';
+                        document.getElementById(`team1-player2-${table}`).value = originalResults[table].players.team1[1] || '';
+                        document.getElementById(`team2-player1-${table}`).value = originalResults[table].players.team2[0] || '';
+                        document.getElementById(`team2-player2-${table}`).value = originalResults[table].players.team2[1] || '';
+                    }
+                    
+                    document.getElementById(`row-${table}`).classList.remove('changed');
+                }
+                
+                checkForChanges();
+            }
+        }
+
+        // Recalcular todas las estadísticas de los jugadores
+        function recalculateAllPlayerStats() {
+            // Resetear estadísticas de todos los jugadores
+            tournamentData.ranking.forEach(player => {
+                player.points = 0;
+                player.wins = 0;
+                player.losses = 0;
+                player.scoredPoints = 0;
+                player.concededPoints = 0;
+                player.matches = 0;
+            });
+
+            // Recalcular basándose en todo el historial de partidos
+            tournamentData.matchHistory.forEach(match => {
+                const [score1, score2] = match.result.split(' - ').map(s => parseInt(s));
+                
+                // Extraer IDs de jugadores
+                const team1Ids = extractPlayerIds(match.team1);
+                const team2Ids = extractPlayerIds(match.team2);
+
+                // Aplicar estadísticas
+                team1Ids.forEach(playerId => {
+                    const player = tournamentData.ranking.find(p => p.id === playerId);
+                    if (player) {
+                        player.scoredPoints += score1;
+                        player.concededPoints += score2;
+                        player.matches++;
+                        
+                        if (score1 > score2) {
+                            player.points += 2;
+                            player.wins++;
+                        } else if (score2 > score1) {
+                            player.points += 0;
+                            player.losses++;
+                        } else {
+                            player.points += 1;
+                        }
+                    }
+                });
+
+                team2Ids.forEach(playerId => {
+                    const player = tournamentData.ranking.find(p => p.id === playerId);
+                    if (player) {
+                        player.scoredPoints += score2;
+                        player.concededPoints += score1;
+                        player.matches++;
+                        
+                        if (score2 > score1) {
+                            player.points += 2;
+                            player.wins++;
+                        } else if (score1 > score2) {
+                            player.points += 0;
+                            player.losses++;
+                        } else {
+                            player.points += 1;
+                        }
+                    }
+                });
+            });
+        }
+
+        // Extraer IDs de jugadores de strings de equipos
+        function extractPlayerIds(teamString) {
+            const regex = /\[(\d+)\]/g;
+            const ids = [];
+            let match;
+            while ((match = regex.exec(teamString)) !== null) {
+                ids.push(parseInt(match[1]));
+            }
+            return ids;
+        }
+
+        // Mostrar mensaje de éxito
+        function showSuccessMessage(message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-success';
+            alertDiv.innerHTML = message;
+            
+            const container = document.querySelector('.container');
+            container.insertBefore(alertDiv, container.firstChild);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // Volver
+        function goBack() {
+            if (document.getElementById('saveButton').disabled) {
+                window.history.back();
+            } else {
+                if (confirm('Tienes cambios sin guardar. ¿Estás seguro de que quieres salir?')) {
+                    window.history.back();
+                }
+            }
+        }
+
+        // Manejar teclas
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 's') {
+                e.preventDefault();
+                if (!document.getElementById('saveButton').disabled) {
+                    saveAllChanges();
+                }
+            }
+        });
+
+        // Inicializar al cargar la página
+        document.addEventListener('DOMContentLoaded', initializePage);
+    </script>
+</body>
+</html> 

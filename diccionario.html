@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diccionario de Términos - Torneo de Dominó</title>
+  <style>
+    :root {
+      --primary-color: #0056b3;
+      --primary-light: #007bff;
+      --primary-dark: #004494;
+      --secondary-color: #28a745;
+      --accent-color: #ffc107;
+      --danger-color: #dc3545;
+      --light-bg: #f8f9fa;
+      --dark-text: #343a40;
+      --light-text: #f8f9fa;
+      --border-radius: 8px;
+      --box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: var(--light-bg);
+      color: var(--dark-text);
+      line-height: 1.6;
+    }
+    
+    header {
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+      color: var(--light-text);
+      padding: 25px 20px;
+      text-align: center;
+      font-size: 1.3rem;
+      box-shadow: var(--box-shadow);
+    }
+    
+    .logo {
+      max-width: 120px;
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      margin: 0 auto 15px;
+      display: block;
+    }
+    
+    .header-text h1 {
+      margin: 0;
+      font-size: 2.2rem;
+      text-align: center;
+    }
+    
+    .header-text p {
+      margin: 10px 0 0;
+      font-size: 1rem;
+      opacity: 0.9;
+    }
+    
+    .nav-menu {
+      background-color: var(--primary-dark);
+      padding: 10px 0;
+      display: flex;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      margin-bottom: 10px;
+    }
+    
+    .nav-menu ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    
+    .nav-menu li {
+      margin: 0 15px;
+    }
+    
+    .nav-menu a {
+      color: var(--light-text);
+      text-decoration: none;
+      font-size: 1.1rem;
+      padding: 8px 15px;
+      border-radius: var(--border-radius);
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+    
+    .nav-menu a:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+    }
+    
+    .nav-menu a.active {
+      background-color: rgba(255, 255, 255, 0.2);
+      font-weight: 600;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 25px;
+      background-color: white;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+    }
+    
+    .search-box {
+      margin-bottom: 30px;
+      padding: 20px;
+      background-color: #f8f9fa;
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+    
+    .search-input {
+      width: 100%;
+      padding: 15px;
+      font-size: 1.1rem;
+      border: 2px solid var(--primary-light);
+      border-radius: var(--border-radius);
+      transition: all 0.3s ease;
+    }
+    
+    .search-input:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+    }
+    
+    .category {
+      margin-bottom: 40px;
+      background-color: white;
+      border-radius: var(--border-radius);
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    
+    .category-header {
+      background: linear-gradient(135deg, var(--secondary-color), #20c997);
+      color: white;
+      padding: 20px;
+      font-size: 1.5rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .category-header:hover {
+      background: linear-gradient(135deg, #218838, #1e7e34);
+    }
+    
+    .category-icon {
+      font-size: 1.8rem;
+      margin-right: 15px;
+    }
+    
+    .category-content {
+      padding: 0;
+      max-height: 2000px;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+    
+    .category-content.collapsed {
+      max-height: 0;
+    }
+    
+    .term {
+      padding: 20px;
+      border-bottom: 1px solid #e9ecef;
+      transition: background-color 0.3s ease;
+    }
+    
+    .term:last-child {
+      border-bottom: none;
+    }
+    
+    .term:hover {
+      background-color: #f8f9fa;
+    }
+    
+    .term.highlighted {
+      background-color: #fff3cd;
+      border-left: 4px solid var(--accent-color);
+    }
+    
+    .term-name {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--primary-color);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+    }
+    
+    .term-badge {
+      background-color: var(--accent-color);
+      color: var(--dark-text);
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      margin-left: 10px;
+    }
+    
+    .term-definition {
+      color: var(--dark-text);
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+    
+    .term-example {
+      background-color: #e8f4f8;
+      padding: 12px;
+      border-radius: var(--border-radius);
+      font-style: italic;
+      color: #0c5460;
+      border-left: 4px solid var(--primary-light);
+    }
+    
+    .term-related {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: #6c757d;
+    }
+    
+    .term-related a {
+      color: var(--primary-color);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    
+    .term-related a:hover {
+      text-decoration: underline;
+    }
+    
+    .quick-nav {
+      position: sticky;
+      top: 20px;
+      background-color: white;
+      border-radius: var(--border-radius);
+      padding: 20px;
+      box-shadow: var(--box-shadow);
+      margin-bottom: 30px;
+    }
+    
+    .quick-nav h3 {
+      margin: 0 0 15px 0;
+      color: var(--primary-color);
+      font-size: 1.2rem;
+    }
+    
+    .quick-nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    
+    .quick-nav-link {
+      padding: 8px 15px;
+      background-color: var(--light-bg);
+      color: var(--primary-color);
+      text-decoration: none;
+      border-radius: var(--border-radius);
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+      border: 1px solid #dee2e6;
+    }
+    
+    .quick-nav-link:hover {
+      background-color: var(--primary-light);
+      color: white;
+      transform: translateY(-2px);
+    }
+    
+    .stats-box {
+      background: linear-gradient(135deg, var(--accent-color), #e6ac00);
+      color: var(--dark-text);
+      padding: 20px;
+      border-radius: var(--border-radius);
+      margin-bottom: 30px;
+      text-align: center;
+    }
+    
+    .stats-box h3 {
+      margin: 0 0 10px 0;
+      font-size: 1.5rem;
+    }
+    
+    .stats-number {
+      font-size: 2.5rem;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        padding: 15px;
+        margin: 15px auto;
+      }
+      
+      .term-name {
+        font-size: 1.1rem;
+      }
+      
+      .category-header {
+        font-size: 1.3rem;
+        padding: 15px;
+      }
+      
+      .quick-nav-links {
+        flex-direction: column;
+      }
+      
+      .quick-nav-link {
+        text-align: center;
+      }
+      
+      .stats-number {
+        font-size: 2rem;
+      }
+    }
+    
+    @media print {
+      body {
+        background-color: white;
+      }
+      
+      .container {
+        box-shadow: none;
+      }
+      
+      .nav-menu, .search-box, .quick-nav {
+        display: none;
+      }
+      
+      header {
+        background: none;
+        color: var(--dark-text);
+        box-shadow: none;
+      }
+      
+      .category-header {
+        background: none;
+        color: var(--dark-text);
+        border-bottom: 2px solid #ddd;
+      }
+      
+      .category-content {
+        max-height: none;
+      }
+      
+      .term-example {
+        background-color: #f8f9fa;
+        border: 1px solid #ddd;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="logo.jpg" alt="Logo del Torneo" class="logo">
+    <div class="header-text">
+      <h1>📚 Diccionario de Términos</h1>
+      <p>Glosario completo del Sistema de Torneos de Dominó</p>
+    </div>
+  </header>
+
+  <div class="nav-menu">
+    <ul>
+      <li><a href="TorneoDominoSuizo5 (1).html">Gestión de Torneo</a></li>
+      <li><a href="resultados-ronda.html">Resultados de Ronda</a></li>
+      <li><a href="cronometro.html">Cronómetro</a></li>
+      <li><a href="resultados-finales.html">Resultados Finales</a></li>
+      <li><a href="multas.html">Multas</a></li>
+      <li><a href="editar-resultados.html">Editar Resultados</a></li>
+      <li><a href="diccionario.html" class="active">Diccionario</a></li>
+    </ul>
+  </div>
+
+  <div class="container">
+    <div class="stats-box">
+      <h3>📊 Estadísticas del Diccionario</h3>
+      <div class="stats-number" id="totalTerms">45</div>
+      <p>Términos definidos en 6 categorías</p>
+    </div>
+
+    <div class="search-box">
+      <input type="text" class="search-input" id="searchInput" placeholder="🔍 Buscar términos... (ej: método suizo, parejas, puntuación)">
+    </div>
+
+    <div class="quick-nav">
+      <h3>🧭 Navegación Rápida</h3>
+      <div class="quick-nav-links">
+        <a href="#metodo-suizo" class="quick-nav-link">🎯 Método Suizo</a>
+        <a href="#domino" class="quick-nav-link">🎲 Términos de Dominó</a>
+        <a href="#sistema" class="quick-nav-link">💻 Sistema</a>
+        <a href="#torneo" class="quick-nav-link">🏆 Torneo</a>
+        <a href="#puntuacion" class="quick-nav-link">📊 Puntuación</a>
+        <a href="#interfaz" class="quick-nav-link">🖥️ Interfaz</a>
+      </div>
+    </div>
+
+    <!-- Categoría: Método Suizo -->
+    <div class="category" id="metodo-suizo">
+      <div class="category-header" onclick="toggleCategory(this)">
+        <span class="category-icon">🎯</span>
+        <span>Método Suizo</span>
+      </div>
+      <div class="category-content">
+        <div class="term">
+          <div class="term-name">
+            Método Suizo
+            <span class="term-badge">Fundamental</span>
+          </div>
+          <div class="term-definition">
+            Sistema de emparejamiento utilizado en torneos que permite que todos los jugadores jueguen un número fijo de rondas sin ser eliminados. Los emparejamientos se realizan según el rendimiento actual de los jugadores.
+          </div>
+          <div class="term-example">
+            <strong>Ejemplo:</strong> En un torneo de 8 jugadores con 3 rondas, todos juegan las 3 rondas completas, siendo emparejados en cada ronda según su puntuación actual.
+          </div>
+          <div class="term-related">
+            <strong>Ver también:</strong> <a href="#ronda">Ronda</a>, <a href="#emparejamiento">Emparejamiento</a>
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Emparejamiento</div>
+          <div class="term-definition">
+            Proceso de asignar oponentes para cada ronda basándose en la clasificación actual. El sistema evita que los mismos jugadores se enfrenten múltiples veces.
+          </div>
+          <div class="term-example">
+            <strong>Ejemplo:</strong> Si Juan tiene 4 puntos y María tiene 3 puntos, es probable que sean emparejados en la siguiente ronda.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Ranking Suizo</div>
+          <div class="term-definition">
+            Clasificación de jugadores ordenada por: 1) Puntos totales, 2) Número de victorias, 3) Diferencia de puntos anotados menos concedidos.
+          </div>
+          <div class="term-example">
+            <strong>Ejemplo:</strong> Jugador A: 6 puntos, 3 victorias, +15 diferencia. Jugador B: 6 puntos, 2 victorias, +20 diferencia. A está primero por tener más victorias.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Balanceo Automático</div>
+          <div class="term-definition">
+            Característica del método suizo que distribuye equitativamente los enfrentamientos, asegurando que jugadores con rendimiento similar se enfrenten entre sí.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Categoría: Términos de Dominó -->
+    <div class="category" id="domino">
+      <div class="category-header" onclick="toggleCategory(this)">
+        <span class="category-icon">🎲</span>
+        <span>Términos de Dominó</span>
+      </div>
+      <div class="category-content">
+        <div class="term">
+          <div class="term-name">
+            Parejas Fijas
+            <span class="term-badge">Modo de Juego</span>
+          </div>
+          <div class="term-definition">
+            Modalidad donde dos jugadores forman una pareja permanente durante todo el torneo. Las parejas no cambian entre rondas.
+          </div>
+          <div class="term-example">
+            <strong>Ejemplo:</strong> Juan y María forman una pareja y juegan juntos en todas las rondas del torneo.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">
+            Cambiando Parejas
+            <span class="term-badge">Modo de Juego</span>
+          </div>
+          <div class="term-definition">
+            Modalidad donde los jugadores cambian de compañero en cada ronda, permitiendo que todos jueguen con diferentes personas.
+          </div>
+          <div class="term-example">
+            <strong>Ejemplo:</strong> En la Ronda 1, Juan juega con María. En la Ronda 2, Juan juega con Carlos.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Mesa</div>
+          <div class="term-definition">
+            Unidad de juego donde se enfrentan dos parejas. Cada mesa tiene un número identificativo único dentro de la ronda.
+          </div>
+          <div class="term-example">
+            <strong>Ejemplo:</strong> Mesa 2-1 significa Mesa 1 de la Ronda 2.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Partida</div>
+          <div class="term-definition">
+            Enfrentamiento completo entre dos parejas en una mesa específica. Sinónimo de "partido" en el contexto del torneo.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Mano</div>
+          <div class="term-definition">
+            Cada juego individual dentro de una partida de dominó. Una partida completa puede incluir varias manos hasta alcanzar la puntuación objetivo.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Fichas</div>
+          <div class="term-definition">
+            Piezas del dominó utilizadas en el juego. Cada ficha tiene dos extremos con puntos que van del 0 al 6 en un juego estándar.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Categoría: Sistema -->
+    <div class="category" id="sistema">
+      <div class="category-header" onclick="toggleCategory(this)">
+        <span class="category-icon">💻</span>
+        <span>Sistema y Funcionalidades</span>
+      </div>
+      <div class="category-content">
+        <div class="term">
+          <div class="term-name">
+            LocalStorage
+            <span class="term-badge">Técnico</span>
+          </div>
+          <div class="term-definition">
+            Tecnología web que permite al sistema guardar los datos del torneo en el navegador del usuario, manteniendo la información entre sesiones.
+          </div>
+          <div class="term-example">
+            <strong>Ejemplo:</strong> Si cierras el navegador y lo abres más tarde, todos los datos del torneo siguen disponibles.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Hojas de Puntuación</div>
+          <div class="term-definition">
+            Documentos PDF generados automáticamente que contienen formularios para anotar los resultados de cada mesa y ronda.
+          </div>
+          <div class="term-example">
+            <strong>Ejemplo:</strong> Un PDF con espacios para anotar el resultado de cada mano y el resultado final de la Mesa 1-2.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Exportar a Excel</div>
+          <div class="term-definition">
+            Funcionalidad que permite descargar todos los datos del torneo en formato de hoja de cálculo (.xlsx) para análisis posterior.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">ID del Jugador</div>
+          <div class="term-definition">
+            Número único asignado automáticamente a cada jugador registrado en el sistema para facilitar su identificación.
+          </div>
+          <div class="term-example">
+            <strong>Ejemplo:</strong> [1] Juan Pérez, [2] María García
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Historial de Enfrentamientos</div>
+          <div class="term-definition">
+            Registro completo de todas las partidas jugadas, incluyendo parejas enfrentadas, resultados y ronda correspondiente.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Cronómetro</div>
+          <div class="term-definition">
+            Herramienta integrada para controlar el tiempo de las partidas, con presets configurables y alertas sonoras.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Categoría: Torneo -->
+    <div class="category" id="torneo">
+      <div class="category-header" onclick="toggleCategory(this)">
+        <span class="category-icon">🏆</span>
+        <span>Gestión de Torneo</span>
+      </div>
+      <div class="category-content">
+        <div class="term">
+          <div class="term-name">
+            Configuración del Torneo
+            <span class="term-badge">Inicial</span>
+          </div>
+          <div class="term-definition">
+            Proceso inicial donde se establece el nombre, fecha, tipo y número de rondas del torneo antes de comenzar.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Ronda</div>
+          <div class="term-definition">
+            Período en el que todas las parejas juegan simultáneamente una partida. Un torneo consiste en múltiples rondas.
+          </div>
+          <div class="term-example">
+            <strong>Ejemplo:</strong> En la Ronda 3, todas las mesas juegan al mismo tiempo sus respectivas partidas.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Número de Rondas</div>
+          <div class="term-definition">
+            Cantidad total de rondas que se jugarán en el torneo, definida en la configuración inicial.
+          </div>
+          <div class="term-example">
+            <strong>Ejemplo:</strong> Un torneo de 5 rondas significa que cada jugador participará en exactamente 5 partidas.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Iniciar Torneo</div>
+          <div class="term-definition">
+            Acción que comienza oficialmente el torneo, generando la primera ronda con emparejamientos aleatorios.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Finalización del Torneo</div>
+          <div class="term-definition">
+            Estado que se alcanza automáticamente cuando se completan todas las rondas programadas.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Registro de Jugadores</div>
+          <div class="term-definition">
+            Proceso de añadir participantes al torneo antes de iniciarlo. Requiere un mínimo de 4 jugadores y número par.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Reiniciar Torneo</div>
+          <div class="term-definition">
+            Funcionalidad que borra todos los datos del torneo actual y permite comenzar uno nuevo desde cero.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Categoría: Puntuación -->
+    <div class="category" id="puntuacion">
+      <div class="category-header" onclick="toggleCategory(this)">
+        <span class="category-icon">📊</span>
+        <span>Sistema de Puntuación</span>
+      </div>
+      <div class="category-content">
+        <div class="term">
+          <div class="term-name">
+            Puntos de Torneo
+            <span class="term-badge">Fundamental</span>
+          </div>
+          <div class="term-definition">
+            Sistema de puntuación donde cada pareja recibe: 2 puntos por victoria, 1 punto por empate, 0 puntos por derrota.
+          </div>
+          <div class="term-example">
+            <strong>Ejemplo:</strong> Si una pareja gana 100-80, recibe 2 puntos de torneo. Si pierde, recibe 0 puntos.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Puntos Anotados</div>
+          <div class="term-definition">
+            Suma total de puntos conseguidos por una pareja en todas sus partidas del torneo.
+          </div>
+          <div class="term-example">
+            <strong>Ejemplo:</strong> Partida 1: 100 pts, Partida 2: 80 pts, Partida 3: 120 pts = 300 puntos anotados.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Puntos Concedidos</div>
+          <div class="term-definition">
+            Suma total de puntos que los oponentes han conseguido contra una pareja específica.
+          </div>
+          <div class="term-example">
+            <strong>Ejemplo:</strong> Los oponentes anotaron: 80, 90, 70 = 240 puntos concedidos.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Diferencia de Puntos</div>
+          <div class="term-definition">
+            Resultado de restar los puntos concedidos de los puntos anotados. Se usa como criterio de desempate.
+          </div>
+          <div class="term-example">
+            <strong>Ejemplo:</strong> 300 anotados - 240 concedidos = +60 diferencia.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Victorias</div>
+          <div class="term-definition">
+            Número total de partidas ganadas por una pareja. Criterio de desempate después de los puntos de torneo.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Derrotas</div>
+          <div class="term-definition">
+            Número total de partidas perdidas por una pareja durante el torneo.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Partidos Jugados</div>
+          <div class="term-definition">
+            Contador del número total de partidas que ha jugado una pareja en el torneo.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Clasificación</div>
+          <div class="term-definition">
+            Tabla ordenada de todas las parejas según su rendimiento, utilizada para determinar ganadores y emparejamientos.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Categoría: Interfaz -->
+    <div class="category" id="interfaz">
+      <div class="category-header" onclick="toggleCategory(this)">
+        <span class="category-icon">🖥️</span>
+        <span>Interfaz y Navegación</span>
+      </div>
+      <div class="category-content">
+        <div class="term">
+          <div class="term-name">Panel de Gestión</div>
+          <div class="term-definition">
+            Página principal del sistema donde se configura, inicia y gestiona todo el torneo.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Resultados de Ronda</div>
+          <div class="term-definition">
+            Página especializada para mostrar los resultados de cada ronda con efectos visuales y presentación automática.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Resultados Finales</div>
+          <div class="term-definition">
+            Página dedicada a mostrar la clasificación final del torneo con podium, estadísticas y opciones de celebración.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Indicador de Progreso</div>
+          <div class="term-definition">
+            Barra visual que muestra el avance del torneo, indicando la ronda actual y el total de rondas programadas.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Confetti</div>
+          <div class="term-definition">
+            Efectos visuales de celebración que aparecen automáticamente al finalizar el torneo o al celebrar resultados.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Modo Responsive</div>
+          <div class="term-definition">
+            Característica del sistema que adapta la interfaz automáticamente a diferentes tamaños de pantalla (móvil, tablet, escritorio).
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Navegación</div>
+          <div class="term-definition">
+            Menú superior que permite moverse entre las diferentes secciones del sistema de torneos.
+          </div>
+        </div>
+
+        <div class="term">
+          <div class="term-name">Botones de Acción</div>
+          <div class="term-definition">
+            Elementos interactivos que ejecutan funciones específicas como "Iniciar Torneo", "Enviar Resultados", etc.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer style="text-align: center; margin-top: 30px; padding: 20px; background-color: #f4f4f4; color: #666; font-size: 0.9rem;">
+    <p>Sistema de Gestión de Torneos de Dominó - Diccionario de Términos</p>
+    <p>Versión 1.1 - Método Suizo</p>
+    <p>&copy; 2023 - Todos los derechos reservados</p>
+  </footer>
+
+  <script>
+    // Función para alternar visibilidad de categorías
+    function toggleCategory(header) {
+      const content = header.nextElementSibling;
+      content.classList.toggle('collapsed');
+      
+      // Cambiar el ícono o añadir efecto visual
+      if (content.classList.contains('collapsed')) {
+        header.style.opacity = '0.7';
+      } else {
+        header.style.opacity = '1';
+      }
+    }
+
+    // Función de búsqueda
+    function searchTerms() {
+      const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+      const terms = document.querySelectorAll('.term');
+      const categories = document.querySelectorAll('.category');
+      
+      // Limpiar resaltados previos
+      terms.forEach(term => {
+        term.classList.remove('highlighted');
+        term.style.display = 'block';
+      });
+      
+      if (searchTerm.trim() === '') {
+        // Si no hay búsqueda, mostrar todo
+        categories.forEach(category => {
+          category.style.display = 'block';
+          const content = category.querySelector('.category-content');
+          content.classList.remove('collapsed');
+        });
+        return;
+      }
+      
+      let hasResults = false;
+      
+      // Buscar en términos
+      terms.forEach(term => {
+        const termName = term.querySelector('.term-name').textContent.toLowerCase();
+        const termDefinition = term.querySelector('.term-definition').textContent.toLowerCase();
+        const termExample = term.querySelector('.term-example');
+        const exampleText = termExample ? termExample.textContent.toLowerCase() : '';
+        
+        if (termName.includes(searchTerm) || 
+            termDefinition.includes(searchTerm) || 
+            exampleText.includes(searchTerm)) {
+          term.classList.add('highlighted');
+          term.style.display = 'block';
+          hasResults = true;
+          
+          // Expandir la categoría padre
+          const category = term.closest('.category');
+          category.style.display = 'block';
+          const content = category.querySelector('.category-content');
+          content.classList.remove('collapsed');
+        } else {
+          term.style.display = 'none';
+        }
+      });
+      
+      // Ocultar categorías sin resultados
+      categories.forEach(category => {
+        const visibleTerms = category.querySelectorAll('.term[style*="block"], .term:not([style*="none"])');
+        const actuallyVisible = Array.from(visibleTerms).filter(term => 
+          !term.style.display || term.style.display === 'block'
+        );
+        
+        if (actuallyVisible.length === 0) {
+          category.style.display = 'none';
+        }
+      });
+      
+      // Scroll al primer resultado
+      if (hasResults) {
+        const firstHighlighted = document.querySelector('.term.highlighted');
+        if (firstHighlighted) {
+          firstHighlighted.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
+
+    // Event listener para búsqueda en tiempo real
+    document.getElementById('searchInput').addEventListener('input', searchTerms);
+
+    // Event listeners para navegación rápida
+    document.querySelectorAll('.quick-nav-link').forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        const targetId = this.getAttribute('href').substring(1);
+        const targetElement = document.getElementById(targetId);
+        
+        if (targetElement) {
+          // Expandir la categoría
+          const content = targetElement.querySelector('.category-content');
+          content.classList.remove('collapsed');
+          
+          // Scroll suave
+          targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          
+          // Efecto visual temporal
+          targetElement.style.boxShadow = '0 0 20px rgba(0, 123, 255, 0.3)';
+          setTimeout(() => {
+            targetElement.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.08)';
+          }, 2000);
+        }
+      });
+    });
+
+    // Función para manejar enlaces internos de "Ver también"
+    document.querySelectorAll('.term-related a').forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        const searchTerm = this.textContent.toLowerCase();
+        document.getElementById('searchInput').value = searchTerm;
+        searchTerms();
+      });
+    });
+
+    // Contar términos automáticamente
+    function updateTermCount() {
+      const totalTerms = document.querySelectorAll('.term').length;
+      document.getElementById('totalTerms').textContent = totalTerms;
+    }
+
+    // Inicializar
+    document.addEventListener('DOMContentLoaded', function() {
+      updateTermCount();
+      
+      // Expandir todas las categorías por defecto
+      document.querySelectorAll('.category-content').forEach(content => {
+        content.classList.remove('collapsed');
+      });
+    });
+
+    // Función para imprimir
+    function printDictionary() {
+      // Expandir todas las categorías antes de imprimir
+      document.querySelectorAll('.category-content').forEach(content => {
+        content.classList.remove('collapsed');
+      });
+      
+      window.print();
+    }
+
+    // Atajos de teclado
+    document.addEventListener('keydown', function(e) {
+      // Ctrl/Cmd + F para enfocar búsqueda
+      if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+        e.preventDefault();
+        document.getElementById('searchInput').focus();
+      }
+      
+      // Escape para limpiar búsqueda
+      if (e.key === 'Escape') {
+        document.getElementById('searchInput').value = '';
+        searchTerms();
+      }
+    });
+  </script>
+</body>
+</html> 

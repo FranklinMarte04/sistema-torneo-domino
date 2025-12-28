@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editar Resultados - Torneo de Dominó</title>
+  <style>
+    :root {
+      --primary-color: #0056b3;
+      --primary-light: #007bff;
+      --primary-dark: #004494;
+      --secondary-color: #28a745;
+      --accent-color: #ffc107;
+      --danger-color: #dc3545;
+      --light-bg: #f8f9fa;
+      --dark-text: #343a40;
+      --light-text: #f8f9fa;
+      --border-radius: 8px;
+      --box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: var(--light-bg);
+      color: var(--dark-text);
+      line-height: 1.6;
+    }
+    
+    header {
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+      color: var(--light-text);
+      padding: 15px 20px;
+      text-align: center;
+      font-size: 1.3rem;
+      box-shadow: var(--box-shadow);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    
+    .logo {
+      max-width: 120px;
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      margin: 0;
+    }
+    
+    .header-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    
+    .header-text h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      text-align: left;
+    }
+    
+    .header-text p {
+      margin: 5px 0 0;
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+    
+    .nav-menu {
+      background-color: var(--primary-dark);
+      padding: 10px 0;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      margin-bottom: 10px;
+    }
+    
+    .nav-menu ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    
+    .nav-menu li {
+      margin: 0 15px;
+    }
+    
+    .nav-menu a {
+      color: var(--light-text);
+      text-decoration: none;
+      font-size: 1.1rem;
+      padding: 8px 15px;
+      border-radius: var(--border-radius);
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+    
+    .nav-menu a:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+    }
+    
+    .nav-menu a.active {
+      background-color: rgba(255, 255, 255, 0.2);
+      font-weight: 600;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 25px;
+      background-color: white;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      transition: all 0.3s ease;
+    }
+    
+    h2 {
+      color: var(--primary-color);
+      margin-top: 25px;
+      font-size: 1.3rem;
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 8px;
+      margin-bottom: 20px;
+    }
+    
+    .filter-section {
+      background-color: var(--light-bg);
+      padding: 20px;
+      border-radius: var(--border-radius);
+      margin-bottom: 25px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+    
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 15px;
+      align-items: end;
+    }
+    
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      font-weight: 600;
+      color: var(--dark-text);
+    }
+    
+    select, input[type="number"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: var(--border-radius);
+      font-size: 1rem;
+      transition: border 0.3s, box-shadow 0.3s;
+    }
+    
+    select:focus, input[type="number"]:focus {
+      border-color: var(--primary-light);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+    }
+    
+    button {
+      padding: 12px 20px;
+      background-color: var(--primary-light);
+      color: white;
+      border: none;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    
+    button:hover {
+      background-color: var(--primary-color);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    button.btn-edit {
+      background-color: var(--accent-color);
+      color: var(--dark-text);
+      font-weight: bold;
+      padding: 8px 15px;
+      font-size: 0.9rem;
+    }
+    
+    button.btn-edit:hover {
+      background-color: #e0a800;
+    }
+    
+    button.btn-save {
+      background-color: var(--secondary-color);
+    }
+    
+    button.btn-save:hover {
+      background-color: #218838;
+    }
+    
+    button.btn-cancel {
+      background-color: #6c757d;
+    }
+    
+    button.btn-cancel:hover {
+      background-color: #5a6268;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 25px 0;
+      font-size: 0.95rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      border-radius: var(--border-radius);
+      overflow: hidden;
+    }
+    
+    th, td {
+      border: 1px solid #eee;
+      padding: 12px;
+      text-align: center;
+    }
+    
+    th {
+      background-color: var(--primary-light);
+      color: white;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+    }
+    
+    tr:nth-child(even) {
+      background-color: #f8f9fa;
+    }
+    
+    tr:hover {
+      background-color: #f1f4f9;
+    }
+    
+    .round-section {
+      margin-bottom: 30px;
+      background-color: white;
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+    
+    .round-header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+      color: white;
+      padding: 15px 20px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      text-align: center;
+    }
+    
+    .no-data {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+      font-style: italic;
+    }
+    
+    .edit-form {
+      background-color: #fff3cd;
+      border: 2px solid var(--accent-color);
+      padding: 20px;
+      border-radius: var(--border-radius);
+      margin: 20px 0;
+    }
+    
+    .edit-form h3 {
+      margin-top: 0;
+      color: #856404;
+    }
+    
+    .edit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    
+    .team-edit {
+      background-color: white;
+      padding: 15px;
+      border-radius: var(--border-radius);
+      border: 1px solid #ddd;
+    }
+    
+    .team-edit h4 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      color: var(--primary-color);
+    }
+    
+    .alert {
+      padding: 12px 20px;
+      border-radius: var(--border-radius);
+      margin: 15px 0;
+      font-weight: 500;
+    }
+    
+    .alert-success {
+      background-color: #d4edda;
+      border: 1px solid #c3e6cb;
+      color: #155724;
+    }
+    
+    .alert-warning {
+      background-color: #fff3cd;
+      border: 1px solid #ffeaa7;
+      color: #856404;
+    }
+    
+    .alert-info {
+      background-color: #cce8f4;
+      border: 1px solid #bee5eb;
+      color: #0c5460;
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        padding: 15px;
+        margin: 15px auto;
+      }
+      
+      .filter-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .edit-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      header {
+        padding: 12px;
+        gap: 15px;
+      }
+      
+      .logo {
+        max-width: 80px;
+      }
+      
+      .header-text h1 {
+        font-size: 1.5rem;
+      }
+      
+      .nav-menu li {
+        margin: 5px 8px;
+      }
+      
+      .nav-menu a {
+        font-size: 1rem;
+        padding: 6px 12px;
+      }
+      
+      table {
+        font-size: 0.85rem;
+      }
+      
+      th, td {
+        padding: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="logo.jpg" alt="Logo del Torneo" class="logo">
+    <div class="header-text">
+      <h1>Editar Resultados - Torneo de Dominó</h1>
+      <p>Gestión y modificación de resultados de mesas por ronda</p>
+    </div>
+  </header>
+
+  <div class="nav-menu">
+    <ul>
+      <li><a href="TorneoDominoSuizo5 (1).html">Gestión de Torneo</a></li>
+      <li><a href="resultados-ronda.html">Resultados de Ronda</a></li>
+      <li><a href="cronometro.html">Cronómetro</a></li>
+      <li><a href="resultados-finales.html">Resultados Finales</a></li>
+      <li><a href="multas.html">Multas</a></li>
+      <li><a href="editar-resultados.html" class="active">Editar Resultados</a></li>
+      <li><a href="editar-ronda-completa.html">Editar Ronda Completa</a></li>
+      <li><a href="diccionario.html">Diccionario</a></li>
+    </ul>
+  </div>
+
+  <div class="container">
+    <!-- Información del Torneo -->
+    <div id="tournamentInfo" class="alert alert-info" style="display: none;">
+      <strong>Torneo:</strong> <span id="tournamentNameDisplay"></span> - 
+      <strong>Fecha:</strong> <span id="tournamentDateDisplay"></span> - 
+      <strong>Ronda Actual:</strong> <span id="currentRoundDisplay"></span>
+    </div>
+
+    <!-- Filtros de Búsqueda -->
+    <div class="filter-section">
+      <h2 style="margin-top: 0;">🔍 Buscar Partida para Editar</h2>
+      <div class="filter-grid">
+        <div>
+          <label for="filterRound">Ronda:</label>
+          <select id="filterRound">
+            <option value="">Todas las rondas</option>
+          </select>
+        </div>
+        <div>
+          <label for="filterTable">Mesa:</label>
+          <select id="filterTable">
+            <option value="">Todas las mesas</option>
+          </select>
+        </div>
+        <div>
+          <label for="filterPlayer">Jugador:</label>
+          <select id="filterPlayer">
+            <option value="">Todos los jugadores</option>
+          </select>
+        </div>
+        <div>
+          <button type="button" onclick="filterMatches()">🔍 Filtrar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Formulario de Edición -->
+    <div id="editForm" class="edit-form" style="display: none;">
+      <h3>✏️ Editando Partida</h3>
+      <div id="editMatchInfo" class="alert alert-warning"></div>
+      
+      <div class="edit-grid">
+        <div class="team-edit">
+          <h4>Pareja 1</h4>
+          <p id="team1Names"></p>
+          <label for="team1Score">Puntuación:</label>
+          <input type="number" id="team1Score" min="0" max="200" placeholder="Puntos">
+        </div>
+        
+        <div class="team-edit">
+          <h4>Pareja 2</h4>
+          <p id="team2Names"></p>
+          <label for="team2Score">Puntuación:</label>
+          <input type="number" id="team2Score" min="0" max="200" placeholder="Puntos">
+        </div>
+      </div>
+      
+      <div style="text-align: center;">
+        <button type="button" onclick="saveChanges()" class="btn-save">💾 Guardar Cambios</button>
+        <button type="button" onclick="cancelEdit()" class="btn-cancel">❌ Cancelar</button>
+      </div>
+    </div>
+
+    <!-- Historial de Partidas por Rondas -->
+    <h2>📋 Historial de Partidas por Rondas</h2>
+    <div id="matchHistory"></div>
+
+    <!-- Mensaje cuando no hay datos -->
+    <div id="noDataMessage" class="no-data" style="display: none;">
+      <h3>📋 No hay datos de torneo disponibles</h3>
+      <p>Para editar resultados, primero debes iniciar un torneo desde la página principal.</p>
+      <a href="TorneoDominoSuizo5 (1).html" style="color: var(--primary-color); text-decoration: none; font-weight: bold;">
+        🔗 Ir a Gestión de Torneo
+      </a>
+    </div>
+  </div>
+
+  <footer style="text-align: center; margin-top: 30px; padding: 20px; background-color: #f4f4f4; color: #666; font-size: 0.9rem;">
+    <p>Sistema de Gestión de Torneos de Dominó - Editar Resultados</p>
+    <p>&copy; 2023 - Todos los derechos reservados</p>
+  </footer>
+
+  <script>
+    let tournamentData = null;
+    let currentEditMatch = null;
+
+    // Cargar datos del localStorage
+    function loadTournamentData() {
+      const savedData = localStorage.getItem('dominoTournament');
+      if (savedData) {
+        tournamentData = JSON.parse(savedData);
+        
+        // Mostrar información del torneo
+        document.getElementById('tournamentInfo').style.display = 'block';
+        document.getElementById('tournamentNameDisplay').textContent = tournamentData.tournamentConfig.name;
+        document.getElementById('tournamentDateDisplay').textContent = tournamentData.tournamentConfig.date;
+        document.getElementById('currentRoundDisplay').textContent = `${tournamentData.currentRound} de ${tournamentData.tournamentConfig.totalRounds}`;
+        
+        // Llenar filtros
+        populateFilters();
+        
+        // Mostrar historial
+        displayMatchHistory();
+        
+        return true;
+      }
+      return false;
+    }
+
+    // Llenar los select de filtros
+    function populateFilters() {
+      const filterRound = document.getElementById('filterRound');
+      const filterTable = document.getElementById('filterTable');
+      const filterPlayer = document.getElementById('filterPlayer');
+      
+      // Limpiar filtros
+      filterRound.innerHTML = '<option value="">Todas las rondas</option>';
+      filterTable.innerHTML = '<option value="">Todas las mesas</option>';
+      filterPlayer.innerHTML = '<option value="">Todos los jugadores</option>';
+      
+      if (!tournamentData.matchHistory || tournamentData.matchHistory.length === 0) {
+        return;
+      }
+      
+      // Rondas únicas
+      const rounds = [...new Set(tournamentData.matchHistory.map(m => m.round))].sort((a, b) => a - b);
+      rounds.forEach(round => {
+        filterRound.innerHTML += `<option value="${round}">Ronda ${round}</option>`;
+      });
+      
+      // Mesas únicas
+      const tables = [...new Set(tournamentData.matchHistory.map(m => m.table))].sort();
+      tables.forEach(table => {
+        filterTable.innerHTML += `<option value="${table}">Mesa ${table}</option>`;
+      });
+      
+      // Jugadores únicos
+      if (tournamentData.players) {
+        tournamentData.players.forEach(player => {
+          filterPlayer.innerHTML += `<option value="${player.id}">[${player.id}] ${player.name}</option>`;
+        });
+      }
+    }
+
+    // Filtrar partidas
+    function filterMatches() {
+      const filterRound = document.getElementById('filterRound').value;
+      const filterTable = document.getElementById('filterTable').value;
+      const filterPlayer = document.getElementById('filterPlayer').value;
+      
+      displayMatchHistory(filterRound, filterTable, filterPlayer);
+    }
+
+    // Mostrar historial de partidas
+    function displayMatchHistory(filterRound = '', filterTable = '', filterPlayer = '') {
+      const historyDiv = document.getElementById('matchHistory');
+      
+      if (!tournamentData.matchHistory || tournamentData.matchHistory.length === 0) {
+        historyDiv.innerHTML = '<div class="no-data"><h3>📋 No hay partidas registradas</h3><p>Aún no se han jugado partidas en este torneo.</p></div>';
+        return;
+      }
+      
+      // Filtrar partidas
+      let filteredMatches = tournamentData.matchHistory;
+      
+      if (filterRound) {
+        filteredMatches = filteredMatches.filter(m => m.round == filterRound);
+      }
+      
+      if (filterTable) {
+        filteredMatches = filteredMatches.filter(m => m.table === filterTable);
+      }
+      
+      if (filterPlayer) {
+        filteredMatches = filteredMatches.filter(m => 
+          m.team1.includes(`[${filterPlayer}]`) || m.team2.includes(`[${filterPlayer}]`)
+        );
+      }
+      
+      // Agrupar por rondas
+      const matchesByRound = {};
+      filteredMatches.forEach(match => {
+        if (!matchesByRound[match.round]) {
+          matchesByRound[match.round] = [];
+        }
+        matchesByRound[match.round].push(match);
+      });
+      
+      // Generar HTML
+      let html = '';
+      const sortedRounds = Object.keys(matchesByRound).sort((a, b) => parseInt(a) - parseInt(b));
+      
+      if (sortedRounds.length === 0) {
+        html = '<div class="no-data"><h3>🔍 No se encontraron partidas</h3><p>No hay partidas que coincidan con los filtros seleccionados.</p></div>';
+      } else {
+        sortedRounds.forEach(round => {
+          html += `
+            <div class="round-section">
+              <div class="round-header">🎯 Ronda ${round}</div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Mesa</th>
+                    <th>Pareja 1</th>
+                    <th>Resultado</th>
+                    <th>Pareja 2</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+          `;
+          
+          matchesByRound[round].forEach(match => {
+            const [score1, score2] = match.result.split(' - ').map(s => parseInt(s));
+            const winner = score1 > score2 ? 'team1' : score2 > score1 ? 'team2' : 'tie';
+            
+            html += `
+              <tr>
+                <td><strong>${match.table}</strong></td>
+                <td style="${winner === 'team1' ? 'background-color: #d4edda; font-weight: bold;' : ''}">${match.team1}</td>
+                <td><strong>${match.result}</strong></td>
+                <td style="${winner === 'team2' ? 'background-color: #d4edda; font-weight: bold;' : ''}">${match.team2}</td>
+                <td>
+                  <button class="btn-edit" onclick="editMatch('${match.table}', ${match.round})">
+                    ✏️ Editar
+                  </button>
+                </td>
+              </tr>
+            `;
+          });
+          
+          html += `
+                </tbody>
+              </table>
+            </div>
+          `;
+        });
+      }
+      
+      historyDiv.innerHTML = html;
+    }
+
+    // Editar una partida específica
+    function editMatch(table, round) {
+      // Buscar la partida en el historial
+      const match = tournamentData.matchHistory.find(m => m.table === table && m.round === round);
+      if (!match) {
+        alert('No se encontró la partida especificada.');
+        return;
+      }
+      
+      currentEditMatch = { table, round, match };
+      
+      // Llenar el formulario de edición
+      document.getElementById('editMatchInfo').innerHTML = `
+        <strong>Mesa:</strong> ${table} - <strong>Ronda:</strong> ${round}
+      `;
+      
+      document.getElementById('team1Names').textContent = match.team1;
+      document.getElementById('team2Names').textContent = match.team2;
+      
+      // Obtener puntuaciones actuales
+      const [score1, score2] = match.result.split(' - ').map(s => parseInt(s));
+      document.getElementById('team1Score').value = score1;
+      document.getElementById('team2Score').value = score2;
+      
+      // Mostrar formulario
+      document.getElementById('editForm').style.display = 'block';
+      document.getElementById('editForm').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Guardar cambios
+    function saveChanges() {
+      if (!currentEditMatch) {
+        alert('No hay partida seleccionada para editar.');
+        return;
+      }
+      
+      const newScore1 = parseInt(document.getElementById('team1Score').value);
+      const newScore2 = parseInt(document.getElementById('team2Score').value);
+      
+      if (isNaN(newScore1) || isNaN(newScore2) || newScore1 < 0 || newScore2 < 0) {
+        alert('Por favor, ingresa puntuaciones válidas (números positivos).');
+        return;
+      }
+      
+      // Confirmar cambios
+      const oldResult = currentEditMatch.match.result;
+      const newResult = `${newScore1} - ${newScore2}`;
+      
+      if (!confirm(`¿Confirmas los cambios?\n\nMesa: ${currentEditMatch.table}\nRonda: ${currentEditMatch.round}\n\nResultado anterior: ${oldResult}\nResultado nuevo: ${newResult}`)) {
+        return;
+      }
+      
+      // Actualizar en matchHistory
+      const matchIndex = tournamentData.matchHistory.findIndex(m => 
+        m.table === currentEditMatch.table && m.round === currentEditMatch.round
+      );
+      
+      if (matchIndex !== -1) {
+        const oldScore1 = parseInt(oldResult.split(' - ')[0]);
+        const oldScore2 = parseInt(oldResult.split(' - ')[1]);
+        
+        // Actualizar resultado en el historial
+        tournamentData.matchHistory[matchIndex].result = newResult;
+        
+        // Revertir estadísticas anteriores y aplicar nuevas
+        updatePlayerStats(currentEditMatch.match, oldScore1, oldScore2, newScore1, newScore2);
+        
+        // Guardar en localStorage
+        localStorage.setItem('dominoTournament', JSON.stringify(tournamentData));
+        
+        // Actualizar visualización
+        displayMatchHistory();
+        cancelEdit();
+        
+        // Mostrar confirmación
+        const successDiv = document.createElement('div');
+        successDiv.className = 'alert alert-success';
+        successDiv.innerHTML = `✅ <strong>Cambios guardados exitosamente</strong><br>Mesa ${currentEditMatch.table} - Ronda ${currentEditMatch.round}: ${newResult}`;
+        document.getElementById('editForm').parentNode.insertBefore(successDiv, document.getElementById('editForm'));
+        
+        setTimeout(() => {
+          successDiv.remove();
+        }, 5000);
+      }
+    }
+
+    // Actualizar estadísticas de jugadores
+    function updatePlayerStats(match, oldScore1, oldScore2, newScore1, newScore2) {
+      // Extraer IDs de jugadores de los strings de equipos
+      function extractPlayerIds(teamString) {
+        const regex = /\[(\d+)\]/g;
+        const ids = [];
+        let match;
+        while ((match = regex.exec(teamString)) !== null) {
+          ids.push(parseInt(match[1]));
+        }
+        return ids;
+      }
+      
+      const team1Ids = extractPlayerIds(match.team1);
+      const team2Ids = extractPlayerIds(match.team2);
+      
+      // Revertir estadísticas anteriores
+      revertStats(team1Ids, team2Ids, oldScore1, oldScore2);
+      
+      // Aplicar nuevas estadísticas
+      applyStats(team1Ids, team2Ids, newScore1, newScore2);
+    }
+
+    // Revertir estadísticas anteriores
+    function revertStats(team1Ids, team2Ids, score1, score2) {
+      team1Ids.forEach(playerId => {
+        const player = tournamentData.ranking.find(p => p.id === playerId);
+        if (player) {
+          player.scoredPoints -= score1;
+          player.concededPoints -= score2;
+          
+          // Revertir puntos de victoria/empate/derrota
+          if (score1 > score2) {
+            player.points -= 2;
+            player.wins--;
+          } else if (score2 > score1) {
+            player.points -= 0;
+            player.losses--;
+          } else {
+            player.points -= 1;
+          }
+        }
+      });
+      
+      team2Ids.forEach(playerId => {
+        const player = tournamentData.ranking.find(p => p.id === playerId);
+        if (player) {
+          player.scoredPoints -= score2;
+          player.concededPoints -= score1;
+          
+          // Revertir puntos de victoria/empate/derrota
+          if (score2 > score1) {
+            player.points -= 2;
+            player.wins--;
+          } else if (score1 > score2) {
+            player.points -= 0;
+            player.losses--;
+          } else {
+            player.points -= 1;
+          }
+        }
+      });
+    }
+
+    // Aplicar nuevas estadísticas
+    function applyStats(team1Ids, team2Ids, score1, score2) {
+      team1Ids.forEach(playerId => {
+        const player = tournamentData.ranking.find(p => p.id === playerId);
+        if (player) {
+          player.scoredPoints += score1;
+          player.concededPoints += score2;
+          
+          // Aplicar puntos de victoria/empate/derrota
+          if (score1 > score2) {
+            player.points += 2;
+            player.wins++;
+          } else if (score2 > score1) {
+            player.points += 0;
+            player.losses++;
+          } else {
+            player.points += 1;
+          }
+        }
+      });
+      
+      team2Ids.forEach(playerId => {
+        const player = tournamentData.ranking.find(p => p.id === playerId);
+        if (player) {
+          player.scoredPoints += score2;
+          player.concededPoints += score1;
+          
+          // Aplicar puntos de victoria/empate/derrota
+          if (score2 > score1) {
+            player.points += 2;
+            player.wins++;
+          } else if (score1 > score2) {
+            player.points += 0;
+            player.losses++;
+          } else {
+            player.points += 1;
+          }
+        }
+      });
+    }
+
+    // Cancelar edición
+    function cancelEdit() {
+      document.getElementById('editForm').style.display = 'none';
+      currentEditMatch = null;
+      document.getElementById('team1Score').value = '';
+      document.getElementById('team2Score').value = '';
+    }
+
+    // Inicializar página
+    document.addEventListener('DOMContentLoaded', function() {
+      if (!loadTournamentData()) {
+        document.getElementById('noDataMessage').style.display = 'block';
+        document.querySelector('.filter-section').style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html> 

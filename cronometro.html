@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cronómetro para Torneos de Dominó</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    
+    :root {
+      --primary-color: #0056b3;
+      --primary-light: #007bff;
+      --primary-dark: #004494;
+      --secondary-color: #28a745;
+      --accent-color: #ffc107;
+      --danger-color: #dc3545;
+      --light-bg: #f8f9fa;
+      --dark-text: #343a40;
+      --light-text: #f8f9fa;
+      --border-radius: 8px;
+      --box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: var(--light-bg);
+      color: var(--dark-text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      position: relative;
+      line-height: 1.6;
+    }
+    
+    .logo-container {
+      text-align: center;
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+      padding: 15px 20px;
+      margin-bottom: 0;
+      box-shadow: var(--box-shadow);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+    }
+    
+    .logo {
+      max-width: 120px;
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+    
+    .header-text {
+      display: none;
+    }
+    
+    .nav-menu {
+      background-color: var(--primary-dark);
+      padding: 10px 0;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      margin-bottom: 10px;
+    }
+    
+    .nav-menu ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    
+    .nav-menu li {
+      margin: 0 15px;
+    }
+    
+    .nav-menu a {
+      color: var(--light-text);
+      text-decoration: none;
+      font-size: 1.1rem;
+      padding: 8px 15px;
+      border-radius: var(--border-radius);
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+    
+    .nav-menu a:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+    }
+    
+    .nav-menu a.active {
+      background-color: rgba(255, 255, 255, 0.2);
+      font-weight: 600;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+    
+    .container {
+      max-width: 1000px;
+      width: 95%;
+      text-align: center;
+      background-color: white;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      padding: 20px;
+      margin: 30px auto;
+      box-sizing: border-box;
+    }
+    
+    h1 {
+      color: var(--primary-color);
+      margin-bottom: 25px;
+      font-size: 2.5rem;
+      position: relative;
+      padding-bottom: 10px;
+    }
+    
+    h1:after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 4px;
+      background-color: var(--primary-light);
+      border-radius: 2px;
+    }
+    
+    .timer-display {
+      font-size: 9rem;
+      font-weight: bold;
+      margin: 15px 0;
+      color: var(--dark-text);
+      padding: 15px;
+      background-color: #f0f5ff;
+      border-radius: var(--border-radius);
+      box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.1);
+      min-height: 250px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.3s ease;
+      letter-spacing: 2px;
+      width: 100%;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      word-break: break-all;
+    }
+    
+    .timer-display.warning {
+      color: var(--accent-color);
+    }
+    
+    .timer-display.danger {
+      color: var(--danger-color);
+      animation: pulse 1s infinite;
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    
+    .controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 25px;
+      background-color: #f8f9fa;
+      padding: 20px;
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+    
+    .input-group {
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+    
+    label {
+      font-size: 1.5rem;
+      margin-right: 15px;
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+    
+    input[type="number"] {
+      width: 120px;
+      padding: 15px;
+      border: 2px solid var(--primary-light);
+      border-radius: var(--border-radius);
+      font-size: 1.8rem;
+      text-align: center;
+      -moz-appearance: textfield;
+      transition: all 0.3s ease;
+    }
+    
+    input[type="number"]:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+    }
+    
+    input[type="number"]::-webkit-inner-spin-button, 
+    input[type="number"]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
+    
+    .buttons {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-top: 25px;
+    }
+    
+    button {
+      padding: 15px 30px;
+      font-size: 1.5rem;
+      border-radius: var(--border-radius);
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: white;
+      min-width: 150px;
+      font-weight: 500;
+    }
+    
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    button:active {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn-start {
+      background-color: var(--secondary-color);
+    }
+    
+    .btn-start:hover {
+      background-color: #218838;
+    }
+    
+    .btn-pause {
+      background-color: var(--accent-color);
+      color: #333;
+    }
+    
+    .btn-pause:hover {
+      background-color: #e0a800;
+    }
+    
+    .btn-reset {
+      background-color: var(--danger-color);
+    }
+    
+    .btn-reset:hover {
+      background-color: #c82333;
+    }
+    
+    .btn-presets {
+      background-color: var(--primary-light);
+      padding: 12px 20px;
+      font-size: 1.2rem;
+      margin: 5px;
+      border-radius: var(--border-radius);
+    }
+    
+    .btn-presets:hover {
+      background-color: var(--primary-color);
+    }
+    
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 15px;
+      gap: 10px;
+    }
+    
+    .fullscreen-toggle {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      padding: 10px 15px;
+      background-color: rgba(0, 0, 0, 0.5);
+      color: white;
+      border: none;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      font-size: 1rem;
+      z-index: 100;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    
+    .fullscreen-toggle:hover {
+      background-color: rgba(0, 0, 0, 0.7);
+      transform: translateY(-2px);
+    }
+    
+    .fullscreen-toggle:before {
+      content: '⛶';
+      font-size: 1.2rem;
+    }
+    
+    .sound-control {
+      margin-top: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: white;
+      padding: 10px 15px;
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+    
+    .sound-control label {
+      font-size: 1.2rem;
+      margin-right: 10px;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .timer-display {
+        font-size: 6rem;
+        min-height: 180px;
+        padding: 10px;
+        width: 100%;
+      }
+      
+      input[type="number"] {
+        width: 100px;
+        padding: 10px;
+        font-size: 1.5rem;
+      }
+      
+      button {
+        padding: 12px 24px;
+        font-size: 1.2rem;
+      }
+      
+      .container {
+        width: 95%;
+        padding: 20px;
+        margin: 15px auto;
+      }
+      
+      .nav-menu li {
+        margin: 5px 8px;
+      }
+      
+      .nav-menu a {
+        font-size: 1rem;
+        padding: 6px 12px;
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+      
+      .logo-container {
+        padding: 12px;
+      }
+      
+      .logo {
+        max-width: 80px;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .timer-display {
+        font-size: 4rem;
+        min-height: 140px;
+        padding: 10px;
+        width: 100%;
+      }
+      
+      h1 {
+        font-size: 1.8rem;
+      }
+      
+      .controls {
+        padding: 15px;
+      }
+      
+      .fullscreen-toggle {
+        top: 10px;
+        right: 10px;
+        padding: 8px 12px;
+        font-size: 0.9rem;
+      }
+    }
+    
+    @media print {
+      body {
+        background-color: white;
+      }
+      
+      .container {
+        box-shadow: none;
+        width: 100%;
+        padding: 0;
+      }
+      
+      .logo-container {
+        background: none;
+        box-shadow: none;
+      }
+      
+      .logo {
+        display: block;
+        max-width: 100px;
+        margin: 0 auto 10px;
+        box-shadow: none;
+      }
+      
+      .buttons, .controls, input, .nav-menu, .fullscreen-toggle {
+        display: none;
+      }
+      
+      .timer-display {
+        box-shadow: none;
+        background-color: white;
+        font-size: 6rem;
+        min-height: auto;
+        padding: 0;
+        margin: 20px 0;
+      }
+      
+      h1 {
+        color: black;
+      }
+      
+      h1:after {
+        display: none;
+      }
+    }
+    
+    /* Estilos para el modo pantalla completa */
+    :fullscreen .timer-display {
+      font-size: 14rem;
+      min-height: 60vh;
+      margin: 0;
+      padding: 15px;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.15);
+      border-radius: 16px;
+      width: 100%;
+      overflow: hidden;
+    }
+    
+    :fullscreen .container {
+      width: 100%;
+      max-width: 100%;
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 20px;
+      background-color: var(--light-bg);
+    }
+    
+    :fullscreen .controls {
+      width: 80%;
+      margin: 20px auto;
+      opacity: 0.8;
+      transition: opacity 0.3s ease;
+    }
+    
+    :fullscreen .controls:hover {
+      opacity: 1;
+    }
+    
+    :fullscreen h1 {
+      font-size: 3rem;
+      margin: 0 0 20px 0;
+      padding-bottom: 5px;
+    }
+    
+    :fullscreen .buttons {
+      opacity: 0.8;
+      transition: opacity 0.3s ease;
+    }
+    
+    :fullscreen .buttons:hover {
+      opacity: 1;
+    }
+    
+    :fullscreen .logo-container,
+    :fullscreen .nav-menu,
+    :fullscreen .fullscreen-toggle {
+      position: absolute;
+      z-index: 10;
+    }
+    
+    :fullscreen .nav-menu {
+      top: 0;
+      opacity: 0.4;
+      transition: opacity 0.3s ease;
+    }
+    
+    :fullscreen .nav-menu:hover {
+      opacity: 1;
+    }
+    
+    :fullscreen .fullscreen-toggle {
+      background-color: rgba(0, 0, 0, 0.3);
+    }
+    
+    /* Ajuste para asegurar que el timer es visible en todos los dispositivos en modo pantalla completa */
+    @media (max-height: 768px) {
+      :fullscreen .timer-display {
+        font-size: 10rem;
+        min-height: 40vh;
+        width: 100%;
+      }
+    }
+    
+    @media (max-height: 480px) {
+      :fullscreen .timer-display {
+        font-size: 8rem;
+        min-height: 30vh;
+        padding: 10px;
+        width: 100%;
+      }
+      
+      :fullscreen .controls,
+      :fullscreen .buttons {
+        margin: 10px auto;
+      }
+      
+      :fullscreen h1 {
+        font-size: 2rem;
+        margin-bottom: 10px;
+      }
+    }
+    
+    /* Estilos para pantallas grandes */
+    @media (min-width: 1200px) {
+      .timer-display {
+        font-size: 10rem;
+        min-height: 320px;
+        padding: 15px;
+        width: 100%;
+      }
+      
+      .container {
+        max-width: 1200px;
+      }
+      
+      h1 {
+        font-size: 3rem;
+      }
+      
+      .buttons {
+        gap: 25px;
+      }
+      
+      button {
+        min-width: 180px;
+        font-size: 1.8rem;
+      }
+      
+      .btn-presets {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="logo-container">
+    <img src="logo.jpg" alt="Logo del Torneo" class="logo">
+  </div>
+  
+  <div class="nav-menu">
+    <ul>
+      <li><a href="TorneoDominoSuizo5 (1).html">Gestión de Torneo</a></li>
+      <li><a href="resultados-ronda.html">Resultados de Ronda</a></li>
+      <li><a href="cronometro.html" class="active">Cronómetro</a></li>
+      <li><a href="resultados-finales.html">Resultados Finales</a></li>
+      <li><a href="multas.html">Multas</a></li>
+      <li><a href="editar-resultados.html">Editar Resultados</a></li>
+      <li><a href="diccionario.html">Diccionario</a></li>
+    </ul>
+  </div>
+  
+  <button id="fullscreenToggle" class="fullscreen-toggle">Pantalla Completa</button>
+  
+  <div class="container">
+    <h1>Cronómetro para Torneos de Dominó</h1>
+    
+    <div class="controls">
+      <div class="input-group">
+        <label for="minutesInput">Minutos:</label>
+        <input type="number" id="minutesInput" value="20" min="1" max="99">
+      </div>
+      
+      <div class="presets">
+        <button class="btn-presets" data-minutes="5">5 min</button>
+        <button class="btn-presets" data-minutes="10">10 min</button>
+        <button class="btn-presets" data-minutes="15">15 min</button>
+        <button class="btn-presets" data-minutes="20">20 min</button>
+        <button class="btn-presets" data-minutes="30">30 min</button>
+        <button class="btn-presets" data-minutes="40">40 min</button>
+      </div>
+      
+      <div class="sound-control">
+        <label for="soundToggle">Sonido:</label>
+        <input type="checkbox" id="soundToggle" checked>
+      </div>
+    </div>
+    
+    <div id="timerDisplay" class="timer-display">20:00</div>
+    
+    <div class="buttons">
+      <button id="startBtn" class="btn-start">Iniciar</button>
+      <button id="pauseBtn" class="btn-pause">Pausar</button>
+      <button id="resetBtn" class="btn-reset">Reiniciar</button>
+    </div>
+  </div>
+  
+  <audio id="timerBeep" preload="auto">
+    <source src="https://assets.mixkit.co/active_storage/sfx/944/944-preview.mp3" type="audio/mp3">
+    Su navegador no soporta el elemento de audio.
+  </audio>
+  
+  <audio id="tickSound" preload="auto" loop>
+    <source src="https://assets.mixkit.co/active_storage/sfx/2425/2425-preview.mp3" type="audio/mp3">
+    Su navegador no soporta el elemento de audio.
+  </audio>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Elementos DOM
+      const timerDisplay = document.getElementById('timerDisplay');
+      const minutesInput = document.getElementById('minutesInput');
+      const startBtn = document.getElementById('startBtn');
+      const pauseBtn = document.getElementById('pauseBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const presetBtns = document.querySelectorAll('.btn-presets');
+      const fullscreenToggle = document.getElementById('fullscreenToggle');
+      const soundToggle = document.getElementById('soundToggle');
+      const timerBeep = document.getElementById('timerBeep');
+      const tickSound = document.getElementById('tickSound');
+      
+      // Configurar el volumen del sonido de tic tac a un nivel muy bajo inicialmente
+      tickSound.volume = 0.1;
+      
+      // Configurar volumen del sonido de finalización
+      timerBeep.volume = 0.5;
+      
+      // Variables de control
+      let countdown;
+      let timeRemaining = 0;
+      let isPaused = true;
+      let originalMinutes = 20;
+      let tickSoundPlaying = false;
+      let volumeInterval;
+      
+      // Función para aumentar gradualmente el volumen del tic tac
+      const fadeInTickSound = () => {
+        // Iniciar con un volumen muy bajo
+        tickSound.volume = 0.05;
+        
+        // Limpiar cualquier intervalo de volumen existente
+        if (volumeInterval) clearInterval(volumeInterval);
+        
+        // Incrementar gradualmente el volumen hasta alcanzar 0.2
+        volumeInterval = setInterval(() => {
+          if (tickSound.volume < 0.2) {
+            tickSound.volume += 0.01;
+          } else {
+            clearInterval(volumeInterval);
+          }
+        }, 1000); // Incrementar cada segundo
+      };
+      
+      // Función para manejar el sonido de tic tac
+      const handleTickSound = (action) => {
+        if (action === 'play' && soundToggle.checked && !tickSoundPlaying) {
+          tickSound.currentTime = 0;
+          tickSound.play();
+          tickSoundPlaying = true;
+          fadeInTickSound();
+        } else if (action === 'stop' && tickSoundPlaying) {
+          tickSound.pause();
+          tickSound.currentTime = 0;
+          tickSoundPlaying = false;
+          if (volumeInterval) clearInterval(volumeInterval);
+        }
+      };
+      
+      // Función para formatear el tiempo
+      const formatTime = (seconds) => {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+      };
+      
+      // Función para iniciar el cronómetro
+      const startTimer = () => {
+        if (isPaused) {
+          if (timeRemaining <= 0) {
+            // Si el tiempo ya se acabó, reiniciar con el valor de entrada
+            originalMinutes = parseInt(minutesInput.value) || 1;
+            timeRemaining = originalMinutes * 60;
+            timerDisplay.textContent = formatTime(timeRemaining);
+          }
+          
+          isPaused = false;
+          startBtn.textContent = 'Iniciar';
+          
+          // Limpiar cualquier temporizador existente antes de iniciar uno nuevo
+          clearInterval(countdown);
+          
+          // Si quedan 2 minutos o menos y está habilitado el sonido, reproducir tic tac
+          if (timeRemaining <= 120 && timeRemaining > 0 && soundToggle.checked) {
+            handleTickSound('play');
+          }
+          
+          countdown = setInterval(() => {
+            timeRemaining--;
+            
+            // Reproducir sonido de tic tac cuando quedan 2 minutos (120 segundos)
+            if (timeRemaining === 120 && soundToggle.checked) {
+              handleTickSound('play');
+            }
+            
+            // Cambiar color cuando queda poco tiempo
+            if (timeRemaining <= 60) {
+              timerDisplay.classList.add('danger');
+              // Reproducir sonido en el último minuto si está activado cada 15 segundos en vez de 10
+              if (timeRemaining % 15 === 0 && soundToggle.checked && timeRemaining > 0) {
+                timerBeep.play();
+              }
+            } else if (timeRemaining <= originalMinutes * 60 * 0.25) {
+              timerDisplay.classList.remove('danger');
+              timerDisplay.classList.add('warning');
+            } else {
+              timerDisplay.classList.remove('danger', 'warning');
+            }
+            
+            timerDisplay.textContent = formatTime(timeRemaining);
+            
+            if (timeRemaining <= 0) {
+              clearInterval(countdown);
+              timeRemaining = 0;
+              isPaused = true;
+              timerDisplay.textContent = '00:00';
+              timerDisplay.classList.add('danger');
+              
+              // Detener sonido de tic tac
+              handleTickSound('stop');
+              
+              // Reproducir sonido de tiempo terminado si está activado (solo 2 veces)
+              if (soundToggle.checked) {
+                timerBeep.play();
+                // Reproducir el sonido una vez más después de un breve retraso
+                setTimeout(() => {
+                  timerBeep.play();
+                }, 1000);
+              }
+            }
+          }, 1000);
+        }
+      };
+      
+      // Función para pausar el cronómetro
+      const pauseTimer = () => {
+        clearInterval(countdown);
+        isPaused = true;
+        
+        // Pausar sonido de tic tac
+        handleTickSound('stop');
+      };
+      
+      // Función para reiniciar el cronómetro
+      const resetTimer = () => {
+        clearInterval(countdown);
+        isPaused = true;
+        originalMinutes = parseInt(minutesInput.value) || 1;
+        timeRemaining = originalMinutes * 60;
+        timerDisplay.textContent = formatTime(timeRemaining);
+        timerDisplay.classList.remove('danger', 'warning');
+        
+        // Detener sonido de tic tac
+        handleTickSound('stop');
+      };
+      
+      // Inicializar el cronómetro con el valor de entrada
+      resetTimer();
+      
+      // Event listeners
+      startBtn.addEventListener('click', startTimer);
+      pauseBtn.addEventListener('click', pauseTimer);
+      resetBtn.addEventListener('click', resetTimer);
+      
+      // Event listener para el cambio en el input
+      minutesInput.addEventListener('input', () => {
+        let value = parseInt(minutesInput.value) || 1;
+        
+        // Limitar el valor entre 1 y 99
+        if (value < 1) value = 1;
+        if (value > 99) value = 99;
+        
+        minutesInput.value = value;
+        resetTimer();
+      });
+      
+      // Event listener para el cambio en el control de sonido
+      soundToggle.addEventListener('change', () => {
+        if (!soundToggle.checked) {
+          handleTickSound('stop');
+        } else if (timeRemaining <= 120 && timeRemaining > 0 && !isPaused) {
+          handleTickSound('play');
+        }
+      });
+      
+      // Event listeners para los botones de presets
+      presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const minutes = parseInt(btn.dataset.minutes);
+          minutesInput.value = minutes;
+          resetTimer();
+        });
+      });
+      
+      // Event listener para el botón de pantalla completa
+      fullscreenToggle.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(err => {
+            console.log(`Error al intentar entrar a pantalla completa: ${err.message}`);
+          });
+        } else {
+          if (document.exitFullscreen) {
+            document.exitFullscreen();
+          }
+        }
+      });
+      
+      // Prevenir que se envíe el formulario al presionar Enter
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          
+          // Al presionar Enter, iniciar/pausar el temporizador
+          if (isPaused) {
+            startTimer();
+          } else {
+            pauseTimer();
+          }
+        }
+      });
+      
+      // Función para manejar las teclas de atajos rápidos
+      document.addEventListener('keydown', (e) => {
+        // Espacio: iniciar/pausar
+        if (e.key === ' ' || e.code === 'Space') {
+          e.preventDefault();
+          if (isPaused) {
+            startTimer();
+          } else {
+            pauseTimer();
+          }
+        }
+        
+        // R: reiniciar
+        if (e.key === 'r' || e.key === 'R') {
+          resetTimer();
+        }
+        
+        // F: pantalla completa
+        if (e.key === 'f' || e.key === 'F') {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(err => {
+              console.log(`Error al intentar entrar a pantalla completa: ${err.message}`);
+            });
+          } else {
+            if (document.exitFullscreen) {
+              document.exitFullscreen();
+            }
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html> 

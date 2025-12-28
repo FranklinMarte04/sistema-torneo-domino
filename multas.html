@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multas - Torneo de Dominó</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --primary-color: #0056b3;
+      --primary-light: #007bff;
+      --primary-dark: #004494;
+      --secondary-color: #28a745;
+      --accent-color: #ffc107;
+      --danger-color: #dc3545;
+      --warning-color: #fd7e14;
+      --light-bg: #f8f9fa;
+      --dark-text: #343a40;
+      --light-text: #f8f9fa;
+      --border-radius: 8px;
+      --box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: var(--light-bg);
+      color: var(--dark-text);
+      line-height: 1.6;
+    }
+    
+    header {
+      background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+      color: var(--light-text);
+      padding: 15px 20px;
+      text-align: center;
+      font-size: 1.3rem;
+      box-shadow: var(--box-shadow);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    
+    .logo {
+      max-width: 120px;
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      margin: 0;
+    }
+    
+    .header-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    
+    .header-text h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      text-align: left;
+    }
+    
+    .header-text p {
+      margin: 5px 0 0;
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+    
+    .nav-menu {
+      background-color: var(--primary-dark);
+      padding: 10px 0;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      margin-bottom: 10px;
+    }
+    
+    .nav-menu ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    
+    .nav-menu li {
+      margin: 0 15px;
+    }
+    
+    .nav-menu a {
+      color: var(--light-text);
+      text-decoration: none;
+      font-size: 1.1rem;
+      padding: 8px 15px;
+      border-radius: var(--border-radius);
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+    
+    .nav-menu a:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+    }
+    
+    .nav-menu a.active {
+      background-color: rgba(255, 255, 255, 0.2);
+      font-weight: 600;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 30px auto;
+      padding: 25px;
+      background-color: white;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      transition: all 0.3s ease;
+    }
+    
+    h2 {
+      color: var(--primary-color);
+      margin-top: 25px;
+      font-size: 1.3rem;
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 8px;
+      margin-bottom: 20px;
+    }
+    
+    .multas-header {
+      background: linear-gradient(135deg, var(--danger-color), #e74c3c);
+      color: white;
+      padding: 20px;
+      border-radius: var(--border-radius);
+      margin-bottom: 25px;
+      text-align: center;
+    }
+    
+    .multas-header h1 {
+      margin: 0;
+      font-size: 2rem;
+    }
+    
+    .multas-header p {
+      margin: 10px 0 0;
+      opacity: 0.9;
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    
+    .stat-card {
+      background: white;
+      padding: 20px;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      text-align: center;
+      border-left: 5px solid;
+    }
+    
+    .stat-card.total { border-left-color: var(--primary-color); }
+    .stat-card.puntos { border-left-color: var(--danger-color); }
+    .stat-card.jugador { border-left-color: var(--warning-color); }
+    .stat-card.ronda { border-left-color: var(--secondary-color); }
+    
+    .stat-number {
+      font-size: 2rem;
+      font-weight: bold;
+      margin: 0;
+    }
+    
+    .stat-label {
+      color: #666;
+      margin: 5px 0 0;
+      font-size: 0.9rem;
+    }
+    
+    .filters-section {
+      background-color: #f8f9fa;
+      padding: 20px;
+      border-radius: var(--border-radius);
+      margin-bottom: 25px;
+    }
+    
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+    
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .filter-group label {
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--dark-text);
+    }
+    
+    .filter-group select,
+    .filter-group input {
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: var(--border-radius);
+      font-size: 0.9rem;
+    }
+    
+    .filter-actions {
+      text-align: center;
+      margin-top: 15px;
+    }
+    
+    button {
+      padding: 10px 20px;
+      background-color: var(--primary-light);
+      color: white;
+      border: none;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      margin: 0 5px;
+    }
+    
+    button:hover {
+      background-color: var(--primary-color);
+      transform: translateY(-2px);
+    }
+    
+    .btn-danger {
+      background-color: var(--danger-color);
+    }
+    
+    .btn-danger:hover {
+      background-color: #c82333;
+    }
+    
+    .btn-secondary {
+      background-color: #6c757d;
+    }
+    
+    .btn-secondary:hover {
+      background-color: #5a6268;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 25px 0;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      border-radius: var(--border-radius);
+      overflow: hidden;
+    }
+    
+    th, td {
+      border: 1px solid #eee;
+      padding: 12px;
+      text-align: center;
+    }
+    
+    th {
+      background-color: var(--danger-color);
+      color: white;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+    }
+    
+    tr:nth-child(even) {
+      background-color: #f8f9fa;
+    }
+    
+    tr:hover {
+      background-color: #fff3cd;
+    }
+    
+    .concepto-cell {
+      text-align: left;
+      font-weight: 500;
+    }
+    
+    .puntos-cell {
+      font-weight: bold;
+      color: var(--danger-color);
+    }
+    
+    .fecha-cell {
+      font-size: 0.8rem;
+      color: #666;
+    }
+    
+    .no-multas {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+      font-style: italic;
+    }
+    
+    .eliminar-btn {
+      background-color: var(--danger-color);
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+    
+    .eliminar-btn:hover {
+      background-color: #c82333;
+    }
+    
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+    }
+    
+    .modal-content {
+      background-color: white;
+      margin: 15% auto;
+      padding: 20px;
+      border-radius: var(--border-radius);
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        padding: 15px;
+        margin: 15px auto;
+      }
+      
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .filters-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      table {
+        font-size: 0.8rem;
+      }
+      
+      th, td {
+        padding: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="logo.jpg" alt="Logo del Torneo" class="logo">
+    <div class="header-text">
+      <h1>Sistema de Multas - Torneo de Dominó</h1>
+      <p>Gestión y Registro de Infracciones del Torneo</p>
+    </div>
+  </header>
+
+  <div class="nav-menu">
+    <ul>
+      <li><a href="TorneoDominoSuizo5 (1).html">Gestión de Torneo</a></li>
+      <li><a href="resultados-ronda.html">Resultados de Ronda</a></li>
+      <li><a href="cronometro.html">Cronómetro</a></li>
+      <li><a href="resultados-finales.html">Resultados Finales</a></li>
+      <li><a href="multas.html" class="active">Multas</a></li>
+      <li><a href="editar-resultados.html">Editar Resultados</a></li>
+      <li><a href="diccionario.html">Diccionario</a></li>
+    </ul>
+  </div>
+
+  <div class="container">
+    <div class="multas-header">
+      <h1>📋 Registro de Multas</h1>
+      <p>Control de infracciones y sanciones aplicadas durante el torneo - Afectan la diferencia de puntos de los jugadores</p>
+    </div>
+
+    <!-- Estadísticas de Multas -->
+    <h2>Estadísticas Generales</h2>
+    <div class="stats-grid">
+      <div class="stat-card total">
+        <div class="stat-number" id="totalMultas">0</div>
+        <div class="stat-label">Total de Multas</div>
+      </div>
+      <div class="stat-card puntos">
+        <div class="stat-number" id="totalPuntos">0</div>
+        <div class="stat-label">Puntos Restados de Diferencia</div>
+      </div>
+      <div class="stat-card jugador">
+        <div class="stat-number" id="jugadorMasMultas">-</div>
+        <div class="stat-label">Jugador con Más Multas</div>
+      </div>
+      <div class="stat-card ronda">
+        <div class="stat-number" id="rondaMasMultas">-</div>
+        <div class="stat-label">Ronda con Más Multas</div>
+      </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="filters-section">
+      <h3>Filtrar Multas</h3>
+      <div class="filters-grid">
+        <div class="filter-group">
+          <label for="filtroJugador">Jugador:</label>
+          <select id="filtroJugador">
+            <option value="">Todos los jugadores</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filtroConcepto">Concepto:</label>
+          <select id="filtroConcepto">
+            <option value="">Todos los conceptos</option>
+            <option value="Paso con ficha">Paso con ficha</option>
+            <option value="Ficha invalida o chivo">Ficha inválida o chivo</option>
+            <option value="Jugada adelantada">Jugada adelantada</option>
+            <option value="Señas">Señas</option>
+            <option value="Falta de respeto">Falta de respeto</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filtroRonda">Ronda:</label>
+          <select id="filtroRonda">
+            <option value="">Todas las rondas</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filtroPuntos">Puntos:</label>
+          <select id="filtroPuntos">
+            <option value="">Todos los puntos</option>
+            <option value="1">1 punto</option>
+            <option value="2">2 puntos</option>
+            <option value="3">3 puntos</option>
+            <option value="4">4 puntos</option>
+            <option value="5">5+ puntos</option>
+          </select>
+        </div>
+      </div>
+      <div class="filter-actions">
+        <button onclick="aplicarFiltros()">Aplicar Filtros</button>
+        <button onclick="limpiarFiltros()" class="btn-secondary">Limpiar Filtros</button>
+        <button onclick="exportarMultas()" style="background-color: var(--secondary-color);">Exportar a Excel</button>
+      </div>
+    </div>
+
+    <!-- Tabla de Multas -->
+    <h2>Listado de Multas</h2>
+    <table id="multasTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Jugador</th>
+          <th>Concepto</th>
+          <th>Ronda</th>
+          <th>Puntos Diferencia</th>
+          <th>Fecha/Hora</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="multasTableBody">
+        <tr class="no-multas">
+          <td colspan="7">No hay multas registradas en el torneo</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="text-align: center; margin-top: 30px;">
+      <button onclick="window.location.href='TorneoDominoSuizo5 (1).html'" style="background-color: var(--secondary-color);">
+        ← Volver al Torneo
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal de Confirmación -->
+  <div id="confirmModal" class="modal">
+    <div class="modal-content">
+      <h3>Confirmar Eliminación</h3>
+      <p>¿Estás seguro de que deseas eliminar esta multa?</p>
+      <p><strong>Esta acción no se puede deshacer.</strong></p>
+      <div style="margin-top: 20px;">
+        <button id="confirmDeleteBtn" class="btn-danger">Sí, Eliminar</button>
+        <button onclick="cerrarModal()" class="btn-secondary">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <footer style="text-align: center; margin-top: 30px; padding: 20px; background-color: #f4f4f4; color: #666; font-size: 0.9rem;">
+    <p>Sistema de Gestión de Multas - Torneo de Dominó</p>
+    <p>&copy; 2023 - Todos los derechos reservados</p>
+  </footer>
+
+  <!-- Script de SheetJS (xlsx) para exportación -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script>
+    let multas = [];
+    let players = [];
+    let tournamentConfig = {};
+    let multasFiltradas = [];
+    let multaAEliminar = null;
+
+    // Cargar datos del localStorage
+    function cargarDatos() {
+      const savedData = localStorage.getItem('dominoTournament');
+      if (savedData) {
+        const data = JSON.parse(savedData);
+        multas = data.multas || [];
+        players = data.players || [];
+        tournamentConfig = data.tournamentConfig || {};
+        multasFiltradas = [...multas];
+        
+        inicializarPagina();
+      } else {
+        // No hay datos del torneo
+        document.querySelector('.multas-header h1').textContent = '⚠️ Sin Datos del Torneo';
+        document.querySelector('.multas-header p').textContent = 'No se encontraron datos del torneo. Inicia el sistema principal primero.';
+      }
+    }
+
+    // Inicializar la página
+    function inicializarPagina() {
+      actualizarEstadisticas();
+      llenarFiltros();
+      mostrarMultas();
+    }
+
+    // Actualizar estadísticas
+    function actualizarEstadisticas() {
+      const totalMultas = multas.length;
+      const totalPuntos = multas.reduce((sum, multa) => sum + multa.puntos, 0);
+      
+      // Jugador con más multas
+      const multasPorJugador = {};
+      multas.forEach(multa => {
+        multasPorJugador[multa.jugadorNombre] = (multasPorJugador[multa.jugadorNombre] || 0) + 1;
+      });
+      const jugadorMasMultas = Object.keys(multasPorJugador).length > 0 
+        ? Object.keys(multasPorJugador).reduce((a, b) => multasPorJugador[a] > multasPorJugador[b] ? a : b)
+        : '-';
+
+      // Ronda con más multas
+      const multasPorRonda = {};
+      multas.forEach(multa => {
+        multasPorRonda[multa.ronda] = (multasPorRonda[multa.ronda] || 0) + 1;
+      });
+      const rondaMasMultas = Object.keys(multasPorRonda).length > 0 
+        ? `Ronda ${Object.keys(multasPorRonda).reduce((a, b) => multasPorRonda[a] > multasPorRonda[b] ? a : b)}`
+        : '-';
+
+      document.getElementById('totalMultas').textContent = totalMultas;
+      document.getElementById('totalPuntos').textContent = totalPuntos;
+      document.getElementById('jugadorMasMultas').textContent = jugadorMasMultas;
+      document.getElementById('rondaMasMultas').textContent = rondaMasMultas;
+    }
+
+    // Llenar filtros
+    function llenarFiltros() {
+      // Filtro de jugadores
+      const filtroJugador = document.getElementById('filtroJugador');
+      const jugadoresConMultas = [...new Set(multas.map(m => m.jugadorNombre))];
+      jugadoresConMultas.forEach(nombre => {
+        const option = document.createElement('option');
+        option.value = nombre;
+        option.textContent = nombre;
+        filtroJugador.appendChild(option);
+      });
+
+      // Filtro de rondas
+      const filtroRonda = document.getElementById('filtroRonda');
+      const rondasConMultas = [...new Set(multas.map(m => m.ronda))].sort((a, b) => a - b);
+      rondasConMultas.forEach(ronda => {
+        const option = document.createElement('option');
+        option.value = ronda;
+        option.textContent = `Ronda ${ronda}`;
+        filtroRonda.appendChild(option);
+      });
+    }
+
+    // Mostrar multas en la tabla
+    function mostrarMultas() {
+      const tbody = document.getElementById('multasTableBody');
+      
+      if (multasFiltradas.length === 0) {
+        tbody.innerHTML = '<tr class="no-multas"><td colspan="7">No hay multas que coincidan con los filtros aplicados</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = multasFiltradas
+        .sort((a, b) => new Date(b.fecha) - new Date(a.fecha)) // Ordenar por fecha descendente
+        .map(multa => `
+          <tr>
+            <td>${multa.id}</td>
+            <td><strong>[${multa.jugadorId}] ${multa.jugadorNombre}</strong></td>
+            <td class="concepto-cell">${multa.concepto}</td>
+            <td>Ronda ${multa.ronda}</td>
+            <td class="puntos-cell">-${multa.puntos}</td>
+            <td class="fecha-cell">${multa.fechaTexto}</td>
+            <td>
+              <button class="eliminar-btn" onclick="confirmarEliminar(${multa.id})">
+                Eliminar
+              </button>
+            </td>
+          </tr>
+        `).join('');
+    }
+
+    // Aplicar filtros
+    function aplicarFiltros() {
+      const filtroJugador = document.getElementById('filtroJugador').value;
+      const filtroConcepto = document.getElementById('filtroConcepto').value;
+      const filtroRonda = document.getElementById('filtroRonda').value;
+      const filtroPuntos = document.getElementById('filtroPuntos').value;
+
+      multasFiltradas = multas.filter(multa => {
+        if (filtroJugador && multa.jugadorNombre !== filtroJugador) return false;
+        if (filtroConcepto && multa.concepto !== filtroConcepto) return false;
+        if (filtroRonda && multa.ronda != filtroRonda) return false;
+        if (filtroPuntos) {
+          if (filtroPuntos === '5' && multa.puntos < 5) return false;
+          if (filtroPuntos !== '5' && multa.puntos != filtroPuntos) return false;
+        }
+        return true;
+      });
+
+      mostrarMultas();
+    }
+
+    // Limpiar filtros
+    function limpiarFiltros() {
+      document.getElementById('filtroJugador').value = '';
+      document.getElementById('filtroConcepto').value = '';
+      document.getElementById('filtroRonda').value = '';
+      document.getElementById('filtroPuntos').value = '';
+      multasFiltradas = [...multas];
+      mostrarMultas();
+    }
+
+    // Confirmar eliminación
+    function confirmarEliminar(multaId) {
+      multaAEliminar = multaId;
+      document.getElementById('confirmModal').style.display = 'block';
+      
+      document.getElementById('confirmDeleteBtn').onclick = function() {
+        eliminarMulta(multaId);
+        cerrarModal();
+      };
+    }
+
+    // Eliminar multa
+    function eliminarMulta(multaId) {
+      const multaIndex = multas.findIndex(m => m.id === multaId);
+      if (multaIndex === -1) {
+        alert('Multa no encontrada.');
+        return;
+      }
+
+      const multa = multas[multaIndex];
+
+      // Restaurar puntos al jugador en el ranking (en la diferencia de puntos)
+      const savedData = localStorage.getItem('dominoTournament');
+      if (savedData) {
+        const data = JSON.parse(savedData);
+        const ranking = data.ranking || [];
+        const rankedPlayer = ranking.find(r => r.id === multa.jugadorId);
+        if (rankedPlayer) {
+          rankedPlayer.scoredPoints += multa.puntos; // Sumar de vuelta a los puntos anotados, restaurando la diferencia
+        }
+
+        // Eliminar multa del array
+        multas.splice(multaIndex, 1);
+        data.multas = multas;
+        data.ranking = ranking;
+
+        // Guardar cambios
+        localStorage.setItem('dominoTournament', JSON.stringify(data));
+      }
+
+      // Actualizar vista
+      multasFiltradas = multasFiltradas.filter(m => m.id !== multaId);
+      actualizarEstadisticas();
+      mostrarMultas();
+
+      alert(`Multa eliminada correctamente. Se han restaurado ${multa.puntos} puntos a la diferencia de ${multa.jugadorNombre}.`);
+    }
+
+    // Cerrar modal
+    function cerrarModal() {
+      document.getElementById('confirmModal').style.display = 'none';
+      multaAEliminar = null;
+    }
+
+    // Exportar multas a Excel
+    function exportarMultas() {
+      if (multas.length === 0) {
+        alert('No hay multas para exportar.');
+        return;
+      }
+
+      const wb = XLSX.utils.book_new();
+      
+      const multasData = multasFiltradas.map(m => ({
+        ID: m.id,
+        "ID Jugador": m.jugadorId,
+        Jugador: m.jugadorNombre,
+        Concepto: m.concepto,
+        Ronda: m.ronda,
+        "Puntos Restados (Diferencia)": m.puntos,
+        "Fecha y Hora": m.fechaTexto
+      }));
+
+      const multasSheet = XLSX.utils.json_to_sheet(multasData);
+      XLSX.utils.book_append_sheet(wb, multasSheet, "Multas");
+
+      // Agregar estadísticas
+      const statsData = [
+        { Estadística: "Total de Multas", Valor: multas.length },
+        { Estadística: "Puntos Totales Restados (Diferencia)", Valor: multas.reduce((sum, m) => sum + m.puntos, 0) },
+        { Estadística: "Fecha de Exportación", Valor: new Date().toLocaleString('es-ES') }
+      ];
+      const statsSheet = XLSX.utils.json_to_sheet(statsData);
+      XLSX.utils.book_append_sheet(wb, statsSheet, "Estadísticas");
+
+      XLSX.writeFile(wb, `multas_torneo_${new Date().toISOString().split('T')[0]}.xlsx`);
+    }
+
+    // Cerrar modal al hacer clic fuera
+    window.onclick = function(event) {
+      const modal = document.getElementById('confirmModal');
+      if (event.target === modal) {
+        cerrarModal();
+      }
+    }
+
+    // Cargar datos al iniciar la página
+    document.addEventListener('DOMContentLoaded', cargarDatos);
+  </script>
+</body>
+</html> 
