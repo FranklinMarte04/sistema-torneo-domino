@@ -478,6 +478,10 @@
             </div>
 
             <div id="roundDataSection" style="display: none;">
+                <div id="eliminationWarning" class="alert alert-warning" style="display:none;">
+                    <!-- Se mostrará dinámicamente si aplica -->
+                </div>
+
                 <div class="round-info" id="roundInfo">
                     <h3 id="roundTitle">Ronda X</h3>
                     <p id="roundDetails">Información de la ronda</p>
@@ -587,6 +591,8 @@
                 return;
             }
 
+            updateEliminationWarning(selectedRound);
+
             // Filtrar partidos de la ronda seleccionada
             const roundMatches = tournamentData.matchHistory.filter(match => match.round === selectedRound);
             
@@ -612,6 +618,27 @@
 
             displayRoundData();
             document.getElementById('roundDataSection').style.display = 'block';
+        }
+
+        function updateEliminationWarning(selectedRound) {
+            const warningDiv = document.getElementById('eliminationWarning');
+            const cfg = tournamentData?.tournamentConfig;
+            if (!warningDiv || !cfg) return;
+
+            const enabled = !!cfg.eliminationEnabled;
+            const applied = !!cfg.eliminationApplied;
+            const afterRound = parseInt(cfg.eliminationAfterRound) || 0;
+
+            if (enabled && applied && selectedRound <= afterRound) {
+                warningDiv.style.display = 'block';
+                warningDiv.innerHTML = `
+                    <strong>⚠️ Advertencia:</strong> La eliminatoria ya fue aplicada (después de la ronda ${afterRound}).<br>
+                    Estás editando una ronda que puede afectar quiénes debieron ser eliminados. Revisa manualmente la consistencia del torneo tras guardar cambios.
+                `;
+            } else {
+                warningDiv.style.display = 'none';
+                warningDiv.innerHTML = '';
+            }
         }
 
         // Mostrar datos de la ronda

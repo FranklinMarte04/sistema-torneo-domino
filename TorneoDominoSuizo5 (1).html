@@ -191,6 +191,10 @@
       display: none;
     }
     
+    .eliminated-row {
+      opacity: 0.55;
+    }
+    
     table {
       width: 100%;
       border-collapse: collapse;
@@ -494,6 +498,7 @@
       <li><a href="resultados-ronda.html">Resultados de Ronda</a></li>
       <li><a href="cronometro.html">Cronómetro</a></li>
       <li><a href="resultados-finales.html">Resultados Finales</a></li>
+      <li><a href="eliminados.html">Eliminados</a></li>
       <li><a href="multas.html">Multas</a></li>
       <li><a href="editar-resultados.html">Editar Resultados</a></li>
       <li><a href="editar-ronda-completa.html">Editar Ronda Completa</a></li>
@@ -521,6 +526,23 @@
         <label for="totalRounds">Número de Rondas:</label>
         <input type="number" id="totalRounds" min="1" max="20" placeholder="Ej: 5" />
         
+        <label style="margin-top: 10px;">
+          <input type="checkbox" id="eliminationEnabled" onchange="toggleEliminationConfig()" />
+          Activar eliminatoria
+        </label>
+
+        <div id="eliminationConfig" class="hidden" style="background:#f8f9fa; padding: 15px; border-radius: var(--border-radius); margin: 10px 0;">
+          <label for="eliminationAfterRound">Eliminar después de la ronda:</label>
+          <input type="number" id="eliminationAfterRound" min="1" max="19" placeholder="Ej: 5" />
+
+          <label for="eliminationPercent">Porcentaje a eliminar (%):</label>
+          <input type="number" id="eliminationPercent" min="1" max="99" placeholder="Ej: 50" />
+
+          <small style="display:block; color:#666;">
+            Nota: En <strong>Parejas Fijas</strong> se elimina por pareja. En <strong>Cambiando Parejas</strong> se elimina por jugador.
+          </small>
+        </div>
+        
         <button type="button" onclick="saveTournamentConfig()">Guardar Configuración</button>
       </form>
     </div>
@@ -531,6 +553,20 @@
       <input type="text" id="playerName" placeholder="Nombre del jugador" />
       <button type="button" onclick="addPlayer()" class="hidden" id="addPlayerBtn">Agregar Jugador</button>
     </form>
+
+    <!-- Agregar jugadores en lote -->
+    <div class="player-actions hidden" id="bulkPlayersSection" style="margin-top: 15px;">
+      <h3 class="edit-title">Agregar Jugadores en Lote</h3>
+      <label for="bulkPlayersInput">Pega nombres separados por coma o por salto de línea:</label>
+      <textarea id="bulkPlayersInput" rows="5" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: var(--border-radius); font-size: 1rem; resize: vertical;" placeholder="Ej:\nCarlos Pérez\nMaría Gómez\nLuis Rodríguez, Ana Martínez"></textarea>
+      <div style="display:flex; gap: 10px; flex-wrap: wrap; margin-top: 10px;">
+        <button type="button" onclick="addPlayersBulk()" id="bulkAddBtn">Agregar Lista</button>
+        <button type="button" onclick="clearBulkPlayersInput()" style="background-color:#6c757d;">Limpiar</button>
+      </div>
+      <small style="display:block; margin-top: 8px; color:#666;">
+        Se omiten nombres vacíos y duplicados (comparación sin mayúsculas y sin espacios extra).
+      </small>
+    </div>
     <ul id="playersList"></ul>
 
     <!-- Módulo de Prueba - Generador de Jugadores -->
@@ -601,6 +637,7 @@
         <tr>
           <th>ID</th>
           <th>Jugador</th>
+          <th>Estado</th>
           <th>Puntos</th>
           <th>Partidos Jugados</th>
           <th>Victorias</th>
@@ -760,6 +797,7 @@
     <!-- Exportar Datos -->
     <div class="export-btn">
       <button type="button" onclick="exportDataToExcel()" class="hidden" id="exportDataBtn">Exportar Datos a Excel</button>
+      <button type="button" onclick="window.location.href='eliminados.html'" class="hidden" id="printEliminatedBtn">🖨️ Imprimir Eliminados</button>
       <button type="button" onclick="clearStorage()" class="hidden" id="clearStorageBtn">Reiniciar Torneo</button>
     </div>
 
@@ -786,12 +824,177 @@
     let matchHistory = []; // Historial de enfrentamientos
     let currentRound = 0;
     let multas = []; // Array para almacenar las multas
+    let fixedTeams = []; // Solo aplica a tournamentConfig.type === 'fixed'
     let tournamentConfig = {
       name: '',
       date: '',
       type: 'fixed', // 'fixed' para parejas fijas, 'dynamic' para cambiando parejas
-      totalRounds: 1 // Número de rondas del torneo
+      totalRounds: 1, // Número de rondas del torneo
+      eliminationEnabled: false,
+      eliminationAfterRound: 0, // Número de ronda (1-based) tras la cual se elimina
+      eliminationPercent: 50,
+      eliminationApplied: false,
+      eliminatedPlayerIds: []
     };
+
+    function comparePlayersForRanking(a, b) {
+      if (b.points !== a.points) return b.points - a.points;
+      if (b.wins !== a.wins) return b.wins - a.wins;
+      const diffA = a.scoredPoints - a.concededPoints;
+      const diffB = b.scoredPoints - b.concededPoints;
+      return diffB - diffA;
+    }
+
+    function getActiveRanking() {
+      const eliminated = new Set(tournamentConfig.eliminatedPlayerIds || []);
+      return ranking.filter(p => !eliminated.has(p.id));
+    }
+
+    function ensureEliminatedStateInitialized() {
+      if (!Array.isArray(tournamentConfig.eliminatedPlayerIds)) {
+        tournamentConfig.eliminatedPlayerIds = [];
+      }
+      if (typeof tournamentConfig.eliminationApplied !== 'boolean') {
+        tournamentConfig.eliminationApplied = false;
+      }
+    }
+
+    function maybeApplyElimination(roundJustFinishedNumber) {
+      ensureEliminatedStateInitialized();
+
+      if (!tournamentConfig.eliminationEnabled) return;
+      if (tournamentConfig.eliminationApplied) return;
+      if (roundJustFinishedNumber !== tournamentConfig.eliminationAfterRound) return;
+
+      const percent = parseInt(tournamentConfig.eliminationPercent);
+      if (!percent || percent < 1 || percent > 99) return;
+
+      if (tournamentConfig.type === 'fixed') {
+        applyEliminationForFixedTeams(roundJustFinishedNumber, percent);
+      } else {
+        applyEliminationForPlayers(roundJustFinishedNumber, percent);
+      }
+    }
+
+    function applyEliminationForPlayers(roundJustFinishedNumber, percent) {
+      const active = getActiveRanking().sort(comparePlayersForRanking);
+      const activeCount = active.length;
+
+      if (activeCount < 4) {
+        alert('No se puede aplicar eliminatoria: no hay suficientes jugadores activos.');
+        return;
+      }
+
+      // Calcular cuántos eliminar por porcentaje
+      const desiredEliminate = Math.floor(activeCount * (percent / 100));
+      let desiredSurvivors = activeCount - desiredEliminate;
+
+      // Ajuste para que queden múltiplos de 4 (cada mesa usa 4 jugadores)
+      let survivorsFinal = Math.floor(desiredSurvivors / 4) * 4;
+      survivorsFinal = Math.max(4, survivorsFinal);
+      survivorsFinal = Math.min(activeCount, survivorsFinal);
+
+      const eliminateFinal = activeCount - survivorsFinal;
+      if (eliminateFinal <= 0) {
+        alert(`La eliminatoria estaba configurada para eliminar ${percent}% después de la ronda ${roundJustFinishedNumber}, pero el ajuste a múltiplos de 4 dejó 0 eliminados. No se eliminó a nadie.`);
+        return;
+      }
+
+      const eliminated = active.slice(-eliminateFinal); // peores por ranking
+      const eliminatedIds = eliminated.map(p => p.id);
+      const eliminatedNames = eliminated.map(p => p.name);
+
+      tournamentConfig.eliminatedPlayerIds = Array.from(new Set([...(tournamentConfig.eliminatedPlayerIds || []), ...eliminatedIds]));
+      tournamentConfig.eliminationApplied = true;
+
+      saveToStorage();
+      const printBtn = document.getElementById('printEliminatedBtn');
+      if (printBtn) printBtn.classList.remove('hidden');
+
+      alert(
+        `🚫 Eliminatoria aplicada (Ronda ${roundJustFinishedNumber})\n\n` +
+        `Eliminados (${eliminateFinal} de ${activeCount}):\n- ${eliminatedNames.join('\n- ')}\n\n` +
+        `Quedan ${survivorsFinal} jugadores activos.`
+      );
+    }
+
+    function getTeamKeyFromPlayerIds(ids) {
+      return [...ids].sort((a, b) => a - b).join('-');
+    }
+
+    function applyEliminationForFixedTeams(roundJustFinishedNumber, percent) {
+      // Requiere fixedTeams inicializadas (se crearán al iniciar torneo en modo fixed)
+      if (!Array.isArray(fixedTeams) || fixedTeams.length === 0) {
+        alert('No se pudo aplicar eliminatoria por parejas: no hay parejas fijas inicializadas.');
+        return;
+      }
+
+      const eliminatedSet = new Set(tournamentConfig.eliminatedPlayerIds || []);
+      const activeTeams = fixedTeams
+        .filter(team => Array.isArray(team) && team.length === 2)
+        .filter(team => !team.some(p => eliminatedSet.has(p.id)));
+
+      const activeTeamsCount = activeTeams.length;
+      if (activeTeamsCount < 2) {
+        alert('No se puede aplicar eliminatoria: no hay suficientes parejas activas.');
+        return;
+      }
+
+      // Construir ranking por pareja sumando stats de sus 2 jugadores
+      const teamsWithStats = activeTeams.map(team => {
+        const pA = ranking.find(p => p.id === team[0].id);
+        const pB = ranking.find(p => p.id === team[1].id);
+        const teamPoints = (pA?.points || 0) + (pB?.points || 0);
+        const teamWins = (pA?.wins || 0) + (pB?.wins || 0);
+        const teamDiff = ((pA?.scoredPoints || 0) - (pA?.concededPoints || 0)) + ((pB?.scoredPoints || 0) - (pB?.concededPoints || 0));
+        const ids = [team[0].id, team[1].id];
+        return {
+          key: getTeamKeyFromPlayerIds(ids),
+          ids,
+          names: [team[0].name, team[1].name],
+          points: teamPoints,
+          wins: teamWins,
+          diff: teamDiff
+        };
+      });
+
+      teamsWithStats.sort((a, b) => {
+        if (b.points !== a.points) return b.points - a.points;
+        if (b.wins !== a.wins) return b.wins - a.wins;
+        return b.diff - a.diff;
+      });
+
+      const desiredEliminateTeams = Math.floor(activeTeamsCount * (percent / 100));
+      let desiredSurvivorTeams = activeTeamsCount - desiredEliminateTeams;
+
+      // Ajuste para que queden parejas pares (cada mesa usa 2 parejas)
+      let survivorTeamsFinal = Math.floor(desiredSurvivorTeams / 2) * 2;
+      survivorTeamsFinal = Math.max(2, survivorTeamsFinal);
+      survivorTeamsFinal = Math.min(activeTeamsCount, survivorTeamsFinal);
+
+      const eliminateTeamsFinal = activeTeamsCount - survivorTeamsFinal;
+      if (eliminateTeamsFinal <= 0) {
+        alert(`La eliminatoria estaba configurada para eliminar ${percent}% después de la ronda ${roundJustFinishedNumber}, pero el ajuste a parejas pares dejó 0 eliminados. No se eliminó a nadie.`);
+        return;
+      }
+
+      const eliminatedTeams = teamsWithStats.slice(-eliminateTeamsFinal);
+      const eliminatedIds = eliminatedTeams.flatMap(t => t.ids);
+      const eliminatedLines = eliminatedTeams.map(t => `- [${t.ids[0]}] ${t.names[0]} & [${t.ids[1]}] ${t.names[1]}`);
+
+      tournamentConfig.eliminatedPlayerIds = Array.from(new Set([...(tournamentConfig.eliminatedPlayerIds || []), ...eliminatedIds]));
+      tournamentConfig.eliminationApplied = true;
+
+      saveToStorage();
+      const printBtn = document.getElementById('printEliminatedBtn');
+      if (printBtn) printBtn.classList.remove('hidden');
+
+      alert(
+        `🚫 Eliminatoria aplicada (Ronda ${roundJustFinishedNumber})\n\n` +
+        `Parejas eliminadas (${eliminateTeamsFinal} de ${activeTeamsCount}):\n${eliminatedLines.join('\n')}\n\n` +
+        `Quedan ${survivorTeamsFinal} parejas activas.`
+      );
+    }
 
     // Cargar datos desde localStorage al iniciar
     function loadFromStorage() {
@@ -803,7 +1006,20 @@
         rounds = data.rounds;
         matchHistory = data.matchHistory || [];
         currentRound = data.currentRound;
-        tournamentConfig = data.tournamentConfig;
+        fixedTeams = data.fixedTeams || [];
+        tournamentConfig = data.tournamentConfig || {};
+        // Backward-compatible defaults
+        tournamentConfig = Object.assign({
+          name: '',
+          date: '',
+          type: 'fixed',
+          totalRounds: 1,
+          eliminationEnabled: false,
+          eliminationAfterRound: 0,
+          eliminationPercent: 50,
+          eliminationApplied: false,
+          eliminatedPlayerIds: []
+        }, tournamentConfig);
         multas = data.multas || []; // Cargar multas
 
         // Asegurar que todos los jugadores en ranking tengan array de multas inicializado
@@ -820,6 +1036,10 @@
         document.getElementById('tournamentDate').value = tournamentConfig.date;
         document.getElementById('tournamentType').value = tournamentConfig.type;
         document.getElementById('totalRounds').value = tournamentConfig.totalRounds;
+        document.getElementById('eliminationEnabled').checked = !!tournamentConfig.eliminationEnabled;
+        document.getElementById('eliminationAfterRound').value = tournamentConfig.eliminationAfterRound || '';
+        document.getElementById('eliminationPercent').value = tournamentConfig.eliminationPercent ?? 50;
+        toggleEliminationConfig();
 
         updatePlayersList();
         updateRanking();
@@ -841,12 +1061,18 @@
         document.getElementById('generateScoreSheetsBtn').classList.remove('hidden');
         document.getElementById('generateAllScoreSheetsBtn').classList.remove('hidden');
         document.getElementById('exportDataBtn').classList.remove('hidden');
+        if (tournamentConfig.eliminationEnabled && tournamentConfig.eliminationApplied) {
+          document.getElementById('printEliminatedBtn').classList.remove('hidden');
+        } else {
+          document.getElementById('printEliminatedBtn').classList.add('hidden');
+        }
         document.getElementById('clearStorageBtn').classList.remove('hidden');
         document.getElementById('btnAgregarMulta').classList.remove('hidden'); // Mostrar botón de multas
         document.getElementById('testScoresModule').classList.remove('hidden'); // Mostrar módulo de prueba
         document.getElementById('reiniciarRondaBtn').classList.remove('hidden'); // Mostrar botón de reiniciar ronda
         // Mantenemos visible el panel de edición de jugadores
         document.getElementById('playerActions').classList.remove('hidden');
+        document.getElementById('bulkPlayersSection').classList.remove('hidden');
         saveToStorage();
       }
     }
@@ -859,6 +1085,7 @@
         rounds,
         matchHistory,
         currentRound,
+        fixedTeams,
         tournamentConfig,
         multas // Incluir multas en el guardado
       };
@@ -871,21 +1098,54 @@
       const tournamentDate = document.getElementById('tournamentDate').value;
       const tournamentType = document.getElementById('tournamentType').value;
       const totalRounds = parseInt(document.getElementById('totalRounds').value);
+      const eliminationEnabled = document.getElementById('eliminationEnabled').checked;
+      const eliminationAfterRoundRaw = parseInt(document.getElementById('eliminationAfterRound').value);
+      const eliminationPercentRaw = parseInt(document.getElementById('eliminationPercent').value);
 
       if (!tournamentName || !tournamentDate || isNaN(totalRounds) || totalRounds < 1) {
         alert('Por favor, completa todos los campos de configuración y el número de rondas.');
         return;
       }
 
+      if (eliminationEnabled) {
+        if (isNaN(eliminationAfterRoundRaw) || eliminationAfterRoundRaw < 1 || eliminationAfterRoundRaw >= totalRounds) {
+          alert('El valor de "Eliminar después de la ronda" debe ser un número entre 1 y (Número de Rondas - 1).');
+          return;
+        }
+        if (isNaN(eliminationPercentRaw) || eliminationPercentRaw < 1 || eliminationPercentRaw > 99) {
+          alert('El "Porcentaje a eliminar" debe estar entre 1 y 99.');
+          return;
+        }
+      }
+
       tournamentConfig.name = tournamentName;
       tournamentConfig.date = tournamentDate;
       tournamentConfig.type = tournamentType;
       tournamentConfig.totalRounds = totalRounds;
+      tournamentConfig.eliminationEnabled = eliminationEnabled;
+      tournamentConfig.eliminationAfterRound = eliminationEnabled ? eliminationAfterRoundRaw : 0;
+      tournamentConfig.eliminationPercent = eliminationEnabled ? eliminationPercentRaw : 50;
+      // Reset de estado al guardar configuración (antes de iniciar)
+      tournamentConfig.eliminationApplied = false;
+      tournamentConfig.eliminatedPlayerIds = [];
 
       document.getElementById('addPlayerBtn').classList.remove('hidden');
       document.getElementById('playerActions').classList.remove('hidden');
+      document.getElementById('bulkPlayersSection').classList.remove('hidden');
+      // Ocultar la sección de configuración una vez guardada
+      document.getElementById('tournamentConfigSection').classList.add('hidden');
       alert('Configuración guardada correctamente.');
       saveToStorage();
+    }
+
+    function toggleEliminationConfig() {
+      const enabled = document.getElementById('eliminationEnabled').checked;
+      const block = document.getElementById('eliminationConfig');
+      if (enabled) {
+        block.classList.remove('hidden');
+      } else {
+        block.classList.add('hidden');
+      }
     }
 
     // Función auxiliar para normalizar nombres (remover espacios extra y convertir a minúsculas)
@@ -931,6 +1191,61 @@
       saveToStorage();
     }
 
+    function splitBulkPlayersInput(text) {
+      return text
+        .split(/[\n,]+/)
+        .map(x => x.trim())
+        .filter(Boolean);
+    }
+
+    function addPlayersBulk() {
+      const raw = document.getElementById('bulkPlayersInput').value || '';
+      const names = splitBulkPlayersInput(raw);
+
+      if (names.length === 0) {
+        alert('Pega al menos un nombre en el campo de lista.');
+        return;
+      }
+
+      let added = 0;
+      const skipped = [];
+
+      // ID incremental seguro (evita recalcular cada vez)
+      let nextId = players.length > 0 ? Math.max(...players.map(p => p.id)) + 1 : 1;
+
+      names.forEach(name => {
+        if (!name) return;
+
+        if (playerNameExists(name)) {
+          skipped.push(name);
+          return;
+        }
+
+        players.push({ id: nextId++, name });
+        added++;
+      });
+
+      updatePlayersList();
+
+      if (players.length >= 4 && players.length % 2 === 0) {
+        document.getElementById('startTournamentBtn').classList.remove('hidden');
+      } else {
+        document.getElementById('startTournamentBtn').classList.add('hidden');
+      }
+
+      saveToStorage();
+
+      const skippedMsg = skipped.length > 0
+        ? `\n\nOmitidos por duplicado (${skipped.length}):\n- ${skipped.join('\n- ')}`
+        : '';
+
+      alert(`✅ Agregados: ${added}\nTotal de jugadores: ${players.length}${skippedMsg}`);
+    }
+
+    function clearBulkPlayersInput() {
+      document.getElementById('bulkPlayersInput').value = '';
+    }
+
     // Editar jugador
     function editPlayer() {
       const playerId = parseInt(document.getElementById('editPlayerId').value);
@@ -957,6 +1272,17 @@
       
       // Actualizar el nombre en la lista de jugadores
       player.name = newPlayerName;
+
+      // Actualizar el nombre en parejas fijas si existen
+      if (Array.isArray(fixedTeams) && fixedTeams.length > 0) {
+        fixedTeams.forEach(team => {
+          if (Array.isArray(team)) {
+            team.forEach(p => {
+              if (p && p.id === playerId) p.name = newPlayerName;
+            });
+          }
+        });
+      }
       
       // Si el torneo ya ha iniciado, actualizar el nombre en la clasificación también
       const rankedPlayer = ranking.find(r => r.id === playerId);
@@ -1106,11 +1432,30 @@
         return;
       }
 
+      // Validación: este sistema arma mesas de 4 jugadores (2 parejas). Evitamos que queden jugadores "colgados".
+      if (!players || players.length < 4 || players.length % 4 !== 0) {
+        alert('Para iniciar el torneo se requieren jugadores en múltiplos de 4 (4, 8, 12, 16, ...).');
+        return;
+      }
+
       tournamentConfig.totalRounds = totalRounds;
+      // Reset del estado de eliminatoria al iniciar
+      tournamentConfig.eliminationApplied = false;
+      tournamentConfig.eliminatedPlayerIds = [];
       saveToStorage();
 
       // Mezclar jugadores aleatoriamente para la primera ronda
       const shuffledPlayers = [...players].sort(() => Math.random() - 0.5);
+
+      // Inicializar parejas fijas si aplica
+      if (tournamentConfig.type === 'fixed') {
+        fixedTeams = [];
+        for (let i = 0; i < shuffledPlayers.length; i += 2) {
+          fixedTeams.push([shuffledPlayers[i], shuffledPlayers[i + 1]]);
+        }
+      } else {
+        fixedTeams = [];
+      }
 
       ranking = shuffledPlayers.map(player => ({
         id: player.id,
@@ -1135,6 +1480,7 @@
       document.getElementById('generateScoreSheetsBtn').classList.remove('hidden');
       document.getElementById('generateAllScoreSheetsBtn').classList.remove('hidden');
       document.getElementById('exportDataBtn').classList.remove('hidden');
+      document.getElementById('printEliminatedBtn').classList.add('hidden');
       document.getElementById('clearStorageBtn').classList.remove('hidden');
       document.getElementById('btnAgregarMulta').classList.remove('hidden'); // Mostrar botón de multas
       document.getElementById('testScoresModule').classList.remove('hidden'); // Mostrar módulo de prueba
@@ -1167,17 +1513,17 @@
       // Actualizar indicador de progreso
       updateTournamentProgress();
 
-      ranking.sort((a, b) => {
-        if (b.points !== a.points) return b.points - a.points; // Primero por puntos
-        if (b.wins !== a.wins) return b.wins - a.wins; // Luego por victorias
-        const diffA = a.scoredPoints - a.concededPoints;
-        const diffB = b.scoredPoints - b.concededPoints;
-        return diffB - diffA; // Finalmente por diferencia de puntos
-      });
+      if (tournamentConfig.type === 'fixed') {
+        generateNextRoundFixed();
+        return;
+      }
+
+      const activeRanking = getActiveRanking();
+      activeRanking.sort(comparePlayersForRanking);
 
       rounds[currentRound] = [];
 
-      const availablePlayers = [...ranking]; // Copia de la clasificación actual
+      const availablePlayers = [...activeRanking]; // Copia de la clasificación (solo activos)
       const pairs = [];
 
       // Crear parejas dinámicas
@@ -1207,6 +1553,106 @@
         if (i + 1 < pairs.length) {
           rounds[currentRound].push([pairs[i], pairs[i + 1]]);
         }
+      }
+
+      const nextRoundTableBody = document.getElementById('nextRoundTable').getElementsByTagName('tbody')[0];
+      nextRoundTableBody.innerHTML = rounds[currentRound]
+        .map((match, index) => `<tr>
+          <td>${currentRound + 1}-${index + 1}</td> <!-- Número de mesa -->
+          <td>${currentRound + 1}-${index + 1}</td> <!-- Número de partida -->
+          <td>[${match[0][0].id}] ${match[0][0].name} & [${match[0][1].id}] ${match[0][1].name}</td>
+          <td><input type="number" placeholder="Puntos" data-match="${currentRound}-${index}-0" /></td>
+          <td>[${match[1][0].id}] ${match[1][0].name} & [${match[1][1].id}] ${match[1][1].name}</td>
+          <td><input type="number" placeholder="Puntos" data-match="${currentRound}-${index}-1" /></td>
+        </tr>`)
+        .join('');
+
+      // Imprimir resumen de asignación de mesas
+      printRoundSummary();
+
+      saveToStorage();
+    }
+
+    function getPlayerNameById(playerId) {
+      const fromPlayers = players.find(p => p.id === playerId);
+      if (fromPlayers) return fromPlayers.name;
+      const fromRanking = ranking.find(r => r.id === playerId);
+      if (fromRanking) return fromRanking.name;
+      return `Jugador ${playerId}`;
+    }
+
+    function getTeamKeyFromTeamPlayers(teamPlayers) {
+      return getTeamKeyFromPlayerIds(teamPlayers.map(p => p.id));
+    }
+
+    function haveTeamsPlayed(teamKeyA, teamKeyB) {
+      for (let round of rounds) {
+        if (!round || !Array.isArray(round)) continue;
+        for (let match of round) {
+          if (!match || !match[0] || !match[1]) continue;
+          const k1 = getTeamKeyFromTeamPlayers(match[0]);
+          const k2 = getTeamKeyFromTeamPlayers(match[1]);
+          const same = (k1 === teamKeyA && k2 === teamKeyB) || (k1 === teamKeyB && k2 === teamKeyA);
+          if (same) return true;
+        }
+      }
+      return false;
+    }
+
+    function generateNextRoundFixed() {
+      ensureEliminatedStateInitialized();
+
+      if (!Array.isArray(fixedTeams) || fixedTeams.length === 0) {
+        alert('No hay parejas fijas inicializadas. Reinicia el torneo o selecciona "Cambiando Parejas".');
+        return;
+      }
+
+      const eliminated = new Set(tournamentConfig.eliminatedPlayerIds || []);
+      const activeTeams = fixedTeams
+        .filter(team => Array.isArray(team) && team.length === 2)
+        .filter(team => !team.some(p => eliminated.has(p.id)));
+
+      if (activeTeams.length < 2) {
+        alert('No hay suficientes parejas activas para generar la siguiente ronda.');
+        return;
+      }
+
+      if (activeTeams.length % 2 !== 0) {
+        alert('Cantidad inválida de parejas activas. Debe ser un número par.');
+        return;
+      }
+
+      // Ranking por pareja (sumando métricas de sus 2 jugadores)
+      const teamsWithStats = activeTeams.map(team => {
+        const ids = [team[0].id, team[1].id];
+        const pA = ranking.find(p => p.id === ids[0]);
+        const pB = ranking.find(p => p.id === ids[1]);
+        const points = (pA?.points || 0) + (pB?.points || 0);
+        const wins = (pA?.wins || 0) + (pB?.wins || 0);
+        const diff = ((pA?.scoredPoints || 0) - (pA?.concededPoints || 0)) + ((pB?.scoredPoints || 0) - (pB?.concededPoints || 0));
+        const key = getTeamKeyFromPlayerIds(ids);
+        const playersForRound = ids.map(id => ({ id, name: getPlayerNameById(id) }));
+        return { key, ids, points, wins, diff, players: playersForRound };
+      });
+
+      teamsWithStats.sort((a, b) => {
+        if (b.points !== a.points) return b.points - a.points;
+        if (b.wins !== a.wins) return b.wins - a.wins;
+        return b.diff - a.diff;
+      });
+
+      rounds[currentRound] = [];
+
+      const remaining = [...teamsWithStats];
+      while (remaining.length > 1) {
+        const teamA = remaining.shift();
+        let opponentIndex = 0;
+        while (opponentIndex < remaining.length && haveTeamsPlayed(teamA.key, remaining[opponentIndex].key)) {
+          opponentIndex++;
+        }
+        if (opponentIndex >= remaining.length) opponentIndex = 0;
+        const teamB = remaining.splice(opponentIndex, 1)[0];
+        rounds[currentRound].push([teamA.players, teamB.players]);
       }
 
       const nextRoundTableBody = document.getElementById('nextRoundTable').getElementsByTagName('tbody')[0];
@@ -1322,6 +1768,9 @@
 
       // Actualizar ranking ANTES de incrementar currentRound
       updateRanking();
+
+      // Aplicar eliminatoria (si corresponde) justo después de cerrar la ronda
+      maybeApplyElimination(currentProcessingRound + 1);
       
       // Ahora sí incrementar currentRound
       currentRound++;
@@ -1437,6 +1886,8 @@
 
     // Actualizar clasificación
     function updateRanking() {
+      ensureEliminatedStateInitialized();
+      const eliminated = new Set(tournamentConfig.eliminatedPlayerIds || []);
       // Actualizar las multas de cada jugador
       ranking.forEach(player => {
         player.multas = multas.filter(multa => multa.jugadorId === player.id);
@@ -1444,9 +1895,10 @@
 
       const rankingTableBody = document.getElementById('rankingTable').getElementsByTagName('tbody')[0];
       rankingTableBody.innerHTML = ranking
-        .map(r => `<tr>
+        .map(r => `<tr class="${eliminated.has(r.id) ? 'eliminated-row' : ''}">
           <td>${r.id}</td>
           <td>${r.name}</td>
+          <td>${eliminated.has(r.id) ? 'Eliminado' : ''}</td>
           <td>${r.points}</td>
           <td>${r.matches}</td>
           <td>${r.wins}</td>
@@ -1934,15 +2386,18 @@
         matchHistory = [];
         currentRound = 0;
         multas = [];
+        fixedTeams = [];
         document.getElementById('playersList').innerHTML = '';
         document.getElementById('startTournamentBtn').classList.add('hidden');
         document.getElementById('addPlayerBtn').classList.remove('hidden');
+        document.getElementById('bulkPlayersSection').classList.add('hidden');
         document.getElementById('playerActions').classList.add('hidden');
         document.getElementById('btnAgregarMulta').classList.add('hidden');
         document.getElementById('submitResultsBtn').classList.add('hidden');
         document.getElementById('generateScoreSheetsBtn').classList.add('hidden');
         document.getElementById('generateAllScoreSheetsBtn').classList.add('hidden');
         document.getElementById('exportDataBtn').classList.add('hidden');
+        document.getElementById('printEliminatedBtn').classList.add('hidden');
         document.getElementById('clearStorageBtn').classList.add('hidden');
         document.getElementById('testScoresModule').classList.add('hidden'); // Ocultar módulo de prueba
         document.getElementById('reiniciarRondaBtn').classList.add('hidden'); // Ocultar botón de reiniciar ronda
@@ -2264,19 +2719,20 @@
     }
 
     function regenerarEmparejamientosRondaActual() {
+      if (tournamentConfig.type === 'fixed') {
+        // En modo parejas fijas, regeneramos emparejamientos por equipo
+        generateNextRoundFixed();
+        return;
+      }
+
       // Ordenar ranking actual para los nuevos emparejamientos
-      ranking.sort((a, b) => {
-        if (b.points !== a.points) return b.points - a.points;
-        if (b.wins !== a.wins) return b.wins - a.wins;
-        const diffA = a.scoredPoints - a.concededPoints;
-        const diffB = b.scoredPoints - b.concededPoints;
-        return diffB - diffA;
-      });
+      const activeRanking = getActiveRanking();
+      activeRanking.sort(comparePlayersForRanking);
 
       // Limpiar la ronda actual
       rounds[currentRound] = [];
 
-      const availablePlayers = [...ranking];
+      const availablePlayers = [...activeRanking];
       const pairs = [];
 
       // Crear parejas dinámicas evitando repetir enfrentamientos

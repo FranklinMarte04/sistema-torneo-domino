@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eliminados - Torneo de Dominó</title>
+  <style>
+    :root {
+      --primary-color: #0056b3;
+      --primary-light: #007bff;
+      --primary-dark: #004494;
+      --secondary-color: #28a745;
+      --accent-color: #ffc107;
+      --danger-color: #dc3545;
+      --light-bg: #f8f9fa;
+      --dark-text: #343a40;
+      --light-text: #f8f9fa;
+      --border-radius: 8px;
+      --box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: var(--light-bg);
+      color: var(--dark-text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--danger-color), #b02a37);
+      color: var(--light-text);
+      padding: 15px 20px;
+      text-align: center;
+      font-size: 1.3rem;
+      box-shadow: var(--box-shadow);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .logo {
+      max-width: 120px;
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      margin: 0;
+    }
+
+    .header-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .header-text h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      text-align: left;
+    }
+
+    .header-text p {
+      margin: 5px 0 0;
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .nav-menu {
+      background-color: var(--primary-dark);
+      padding: 10px 0;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      margin-bottom: 10px;
+    }
+
+    .nav-menu ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .nav-menu li {
+      margin: 0 15px;
+    }
+
+    .nav-menu a {
+      color: var(--light-text);
+      text-decoration: none;
+      font-size: 1.1rem;
+      padding: 8px 15px;
+      border-radius: var(--border-radius);
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .nav-menu a:hover {
+      background-color: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+    }
+
+    .nav-menu a.active {
+      background-color: rgba(255, 255, 255, 0.2);
+      font-weight: 600;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 25px;
+      background-color: white;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+    }
+
+    h2 {
+      color: var(--danger-color);
+      margin-top: 0;
+      font-size: 1.4rem;
+      border-bottom: 2px solid #f1b0b7;
+      padding-bottom: 8px;
+      margin-bottom: 20px;
+    }
+
+    .info {
+      background: #fff3cd;
+      border: 1px solid #ffeaa7;
+      padding: 15px;
+      border-radius: var(--border-radius);
+      margin-bottom: 20px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 20px 0;
+    }
+
+    button {
+      padding: 12px 20px;
+      background-color: var(--primary-light);
+      color: white;
+      border: none;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background-color: var(--primary-color);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-danger {
+      background-color: var(--danger-color);
+    }
+
+    .btn-danger:hover {
+      background-color: #c82333;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 15px 0;
+      font-size: 0.95rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      border-radius: var(--border-radius);
+      overflow: hidden;
+    }
+
+    th, td {
+      border: 1px solid #eee;
+      padding: 12px;
+      text-align: center;
+    }
+
+    th {
+      background-color: var(--danger-color);
+      color: white;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f8f9fa;
+    }
+
+    .no-data {
+      text-align: center;
+      color: #666;
+      padding: 35px 10px;
+    }
+
+    @media print {
+      body { background-color: white; }
+      .nav-menu, .actions { display: none; }
+      .container { box-shadow: none; margin: 0; padding: 0; }
+      header { background: none; color: #000; box-shadow: none; }
+      .logo { box-shadow: none; }
+      h2 { color: #000; border-bottom: 1px solid #ccc; }
+      th { background-color: #f1f1f1; color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="logo.jpg" alt="Logo del Torneo" class="logo">
+    <div class="header-text">
+      <h1>Eliminados</h1>
+      <p>Hoja imprimible de eliminatoria</p>
+    </div>
+  </header>
+
+  <div class="nav-menu">
+    <ul>
+      <li><a href="TorneoDominoSuizo5 (1).html">Gestión de Torneo</a></li>
+      <li><a href="resultados-ronda.html">Resultados de Ronda</a></li>
+      <li><a href="cronometro.html">Cronómetro</a></li>
+      <li><a href="resultados-finales.html">Resultados Finales</a></li>
+      <li><a href="eliminados.html" class="active">Eliminados</a></li>
+      <li><a href="multas.html">Multas</a></li>
+      <li><a href="editar-resultados.html">Editar Resultados</a></li>
+      <li><a href="editar-ronda-completa.html">Editar Ronda Completa</a></li>
+      <li><a href="diccionario.html">Diccionario</a></li>
+    </ul>
+  </div>
+
+  <div class="container">
+    <h2 id="title">🚫 Eliminados</h2>
+
+    <div id="info" class="info" style="display:none;"></div>
+
+    <div class="actions">
+      <button class="btn-danger" onclick="window.print()">🖨️ Imprimir</button>
+      <button onclick="window.location.href='TorneoDominoSuizo5 (1).html'">← Volver al torneo</button>
+    </div>
+
+    <div id="content"></div>
+  </div>
+
+  <script>
+    function loadTournamentData() {
+      const raw = localStorage.getItem('dominoTournament');
+      if (!raw) return null;
+      try { return JSON.parse(raw); } catch { return null; }
+    }
+
+    function comparePlayers(a, b) {
+      if (b.points !== a.points) return b.points - a.points;
+      if (b.wins !== a.wins) return b.wins - a.wins;
+      const diffA = (a.scoredPoints - a.concededPoints);
+      const diffB = (b.scoredPoints - b.concededPoints);
+      return diffB - diffA;
+    }
+
+    function getPlayerName(players, ranking, id) {
+      const p = (players || []).find(x => x.id === id);
+      if (p) return p.name;
+      const r = (ranking || []).find(x => x.id === id);
+      if (r) return r.name;
+      return `Jugador ${id}`;
+    }
+
+    function teamKeyFromIds(ids) {
+      return [...ids].sort((a,b) => a - b).join('-');
+    }
+
+    function render() {
+      const data = loadTournamentData();
+      const content = document.getElementById('content');
+      const info = document.getElementById('info');
+
+      if (!data || !data.tournamentConfig) {
+        content.innerHTML = `<div class="no-data">No se encontraron datos del torneo en el navegador.</div>`;
+        return;
+      }
+
+      const cfg = data.tournamentConfig;
+      const eliminatedIds = new Set(cfg.eliminatedPlayerIds || []);
+
+      if (!cfg.eliminationEnabled) {
+        content.innerHTML = `<div class="no-data">La eliminatoria no está activada en este torneo.</div>`;
+        return;
+      }
+
+      if (!cfg.eliminationApplied) {
+        content.innerHTML = `<div class="no-data">La eliminatoria aún no se ha aplicado. Se aplicará al cerrar la ronda ${cfg.eliminationAfterRound}.</div>`;
+        return;
+      }
+
+      info.style.display = 'block';
+      info.innerHTML = `
+        <strong>Torneo:</strong> ${cfg.name || '—'}<br>
+        <strong>Fecha:</strong> ${cfg.date || '—'}<br>
+        <strong>Tipo:</strong> ${cfg.type === 'fixed' ? 'Parejas Fijas' : 'Cambiando Parejas'}<br>
+        <strong>Eliminatoria:</strong> ${cfg.eliminationPercent}% después de la ronda ${cfg.eliminationAfterRound}
+      `;
+
+      if (cfg.type === 'fixed') {
+        const fixedTeams = data.fixedTeams || [];
+        const eliminatedTeams = fixedTeams
+          .filter(team => Array.isArray(team) && team.length === 2)
+          .map(team => {
+            const ids = [team[0].id, team[1].id];
+            const key = teamKeyFromIds(ids);
+            const eliminated = ids.every(id => eliminatedIds.has(id));
+            const pA = (data.ranking || []).find(p => p.id === ids[0]);
+            const pB = (data.ranking || []).find(p => p.id === ids[1]);
+            const matches = (pA?.matches || 0) + (pB?.matches || 0);
+            const wins = (pA?.wins || 0) + (pB?.wins || 0);
+            const losses = (pA?.losses || 0) + (pB?.losses || 0);
+            return { key, ids, names: [team[0].name, team[1].name], eliminated, matches, wins, losses };
+          })
+          .filter(t => t.eliminated);
+
+        if (eliminatedTeams.length === 0) {
+          content.innerHTML = `<div class="no-data">No hay parejas eliminadas registradas.</div>`;
+          return;
+        }
+
+        content.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Pareja eliminada</th>
+                <th>IDs</th>
+                <th>Total de partidas jugadas</th>
+                <th>Ganadas</th>
+                <th>Perdidas</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${eliminatedTeams.map((t, idx) => `
+                <tr>
+                  <td>${idx + 1}</td>
+                  <td>[${t.ids[0]}] ${t.names[0]} &amp; [${t.ids[1]}] ${t.names[1]}</td>
+                  <td>${t.ids[0]} - ${t.ids[1]}</td>
+                  <td>${t.matches}</td>
+                  <td>${t.wins}</td>
+                  <td>${t.losses}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+        return;
+      }
+
+      const eliminatedPlayers = (data.ranking || [])
+        .filter(p => eliminatedIds.has(p.id))
+        .sort(comparePlayers);
+
+      if (eliminatedPlayers.length === 0) {
+        // fallback por si ranking no tiene a todos
+        const ids = Array.from(eliminatedIds);
+        if (ids.length === 0) {
+          content.innerHTML = `<div class="no-data">No hay jugadores eliminados registrados.</div>`;
+          return;
+        }
+        content.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>ID</th>
+                <th>Jugador</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${ids.map((id, idx) => `
+                <tr>
+                  <td>${idx + 1}</td>
+                  <td>${id}</td>
+                  <td>${getPlayerName(data.players, data.ranking, id)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+        return;
+      }
+
+      content.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>ID</th>
+              <th>Jugador</th>
+              <th>Total de partidas jugadas</th>
+              <th>Ganadas</th>
+              <th>Perdidas</th>
+              <th>Puntos</th>
+              <th>Diferencia</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${eliminatedPlayers.map((p, idx) => `
+              <tr>
+                <td>${idx + 1}</td>
+                <td>${p.id}</td>
+                <td>${p.name}</td>
+                <td>${p.matches}</td>
+                <td>${p.wins}</td>
+                <td>${p.losses}</td>
+                <td>${p.points}</td>
+                <td>${(p.scoredPoints - p.concededPoints)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    document.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>
+
+
